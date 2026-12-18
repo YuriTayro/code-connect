@@ -13,6 +13,7 @@
     "api:dev": "pnpm --filter api start:dev",
     "api:start": "pnpm --filter api start:prod",
     "api:build": "pnpm --filter api build",
-    "api:test": "pnpm --filter api test"
+    "api:test": "pnpm --filter api test",
+    "web:test": "pnpm --filter web test"
   }
 }
