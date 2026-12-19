@@ -12,7 +12,7 @@ export function FormField({ label, error, ...inputProps }: FormFieldProps) {
   const errorId = `${id}-error`
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
       <Input
         {...inputProps}

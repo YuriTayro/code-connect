@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 const styles = {
-  1: 'text-[31px] font-semibold',
+  1: 'text-[26px] font-semibold lg:text-[31px]',
   2: 'text-[22px]',
 }
 
