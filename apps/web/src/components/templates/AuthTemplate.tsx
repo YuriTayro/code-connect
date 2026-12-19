@@ -27,7 +27,7 @@ export function AuthTemplate({
   return (
     <main className="relative isolate flex min-h-svh items-center justify-center overflow-hidden p-4">
       <BackgroundSymbols />
-      <div className="flex w-full flex-col gap-8 rounded-2xl bg-surface px-4 py-8 md:max-w-[648px] md:rounded-[32px] md:px-[60px] md:py-14 lg:max-w-[996px] lg:flex-row lg:justify-between lg:gap-0 lg:px-[78px]">
+      <div className="flex w-full max-w-[328px] flex-col gap-8 rounded-2xl bg-surface px-4 py-8 md:max-w-[648px] md:rounded-[32px] md:px-[60px] md:py-14 lg:max-w-[996px] lg:flex-row lg:justify-between lg:gap-0 lg:px-[78px]">
         <picture className="block lg:w-[407px] lg:shrink-0 lg:self-center">
           {bannerSources.map((source) => (
             <source key={source.media} {...source} />
