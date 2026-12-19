@@ -9,6 +9,11 @@ const providers = [
   { id: 'google', name: 'Gmail', iconSrc: '/Google.png' },
 ]
 
+const bannerSources = [
+  { media: '(max-width: 767px)', srcSet: '/banner-login-mobile.png' },
+  { media: '(max-width: 1023px)', srcSet: '/banner-login-tablet.png' },
+]
+
 // Provisório: a API ainda não tem autenticação.
 function handleLogin({ identifier, remember }: LoginCredentials) {
   console.info('Login enviado', { identifier, remember })
@@ -22,6 +27,8 @@ export function LoginPage() {
   return (
     <AuthTemplate
       bannerSrc="/banner-login.png"
+      bannerSources={bannerSources}
+      narrowForm
       bannerAlt="Pessoa programando em um computador, com o logo Code Connect"
       title="Login"
       subtitle="Boas-vindas! Faça seu login."

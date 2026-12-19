@@ -22,4 +22,23 @@ describe('AuthTemplate', () => {
     expect(screen.getByText('formulário')).toBeInTheDocument()
     expect(screen.getByText('rodapé')).toBeInTheDocument()
   })
+
+  it('offers a banner per screen size', () => {
+    const { container } = render(
+      <AuthTemplate
+        bannerSrc="/banner.png"
+        bannerSources={[{ media: '(max-width: 767px)', srcSet: '/banner-mobile.png' }]}
+        bannerAlt="Banner"
+        title="Cadastro"
+        subtitle="Olá!"
+      >
+        <p>formulário</p>
+      </AuthTemplate>,
+    )
+
+    const source = container.querySelector('picture source')
+    expect(source).toHaveAttribute('media', '(max-width: 767px)')
+    expect(source).toHaveAttribute('srcset', '/banner-mobile.png')
+    expect(screen.getByRole('img', { name: 'Banner' })).toHaveAttribute('src', '/banner.png')
+  })
 })
