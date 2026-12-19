@@ -3,11 +3,7 @@ import { AuthRedirect } from '../components/organisms/AuthRedirect'
 import { LoginForm, type LoginCredentials } from '../components/organisms/LoginForm'
 import { SocialLogin } from '../components/organisms/SocialLogin'
 import { AuthTemplate } from '../components/templates/AuthTemplate'
-
-const providers = [
-  { id: 'github', name: 'Github', iconSrc: '/Github.png' },
-  { id: 'google', name: 'Gmail', iconSrc: '/Google.png' },
-]
+import { socialProviders } from './socialProviders'
 
 const bannerSources = [
   { media: '(max-width: 767px)', srcSet: '/banner-login-mobile.png' },
@@ -34,7 +30,7 @@ export function LoginPage() {
       subtitle="Boas-vindas! Faça seu login."
       footer={
         <>
-          <SocialLogin providers={providers} onSelect={handleSocialLogin} />
+          <SocialLogin providers={socialProviders} onSelect={handleSocialLogin} />
           <AuthRedirect
             prompt="Ainda não tem conta?"
             linkLabel="Crie seu cadastro!"
