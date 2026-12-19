@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 const sizes = {
   md: 'text-[15px]',
+  base: 'text-lg',
   lg: 'text-[22px]',
 }
 
