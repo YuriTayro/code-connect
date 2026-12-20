@@ -16,4 +16,13 @@ describe('LoginPage', () => {
       '/cadastro',
     )
   })
+
+  it('uses the WebP banner', () => {
+    renderWithRouter(<LoginPage />)
+
+    expect(screen.getByRole('img', { name: /logo Code Connect/ })).toHaveAttribute(
+      'src',
+      '/banner-login.webp',
+    )
+  })
 })

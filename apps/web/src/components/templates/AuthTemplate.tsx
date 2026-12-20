@@ -3,9 +3,12 @@ import { BackgroundSymbols } from '../atoms/BackgroundSymbols'
 import { Heading } from '../atoms/Heading'
 import { Text } from '../atoms/Text'
 
+type ImageSize = { width: number; height: number }
+
 type AuthTemplateProps = {
   bannerSrc: string
-  bannerSources?: { media: string; srcSet: string }[]
+  bannerSize: ImageSize
+  bannerSources?: (ImageSize & { media: string; srcSet: string })[]
   bannerAlt: string
   title: string
   subtitle: string
@@ -16,6 +19,7 @@ type AuthTemplateProps = {
 
 export function AuthTemplate({
   bannerSrc,
+  bannerSize,
   bannerSources = [],
   bannerAlt,
   title,
@@ -33,8 +37,10 @@ export function AuthTemplate({
             <source key={source.media} {...source} />
           ))}
           <img
+            {...bannerSize}
             src={bannerSrc}
             alt={bannerAlt}
+            fetchPriority="high"
             className="mx-auto h-90 w-full object-cover object-bottom md:h-104 md:w-auto md:max-w-full lg:h-auto lg:w-full"
           />
         </picture>

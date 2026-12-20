@@ -6,8 +6,8 @@ import { AuthTemplate } from '../components/templates/AuthTemplate'
 import { socialProviders } from './socialProviders'
 
 const bannerSources = [
-  { media: '(max-width: 767px)', srcSet: '/banner-cadastro-mobile.png' },
-  { media: '(max-width: 1023px)', srcSet: '/banner-cadastro-tablet.png' },
+  { media: '(max-width: 767px)', srcSet: '/banner-cadastro-mobile.webp', width: 296, height: 360 },
+  { media: '(max-width: 1023px)', srcSet: '/banner-cadastro-tablet.webp', width: 481, height: 415 },
 ]
 
 // Provisório: a API ainda não tem autenticação.
@@ -22,7 +22,8 @@ function handleSocialLogin(providerId: string) {
 export function SignupPage() {
   return (
     <AuthTemplate
-      bannerSrc="/banner-cadastro.png"
+      bannerSrc="/banner-cadastro.webp"
+      bannerSize={{ width: 407, height: 683 }}
       bannerSources={bannerSources}
       bannerAlt="Pessoa usando um notebook, com o logo Code Connect"
       title="Cadastro"

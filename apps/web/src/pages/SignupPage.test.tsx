@@ -29,4 +29,13 @@ describe('SignupPage', () => {
     expect(info).toHaveBeenCalledOnce()
     expect(JSON.stringify(info.mock.calls)).not.toContain('segredo')
   })
+
+  it('uses the WebP banner', () => {
+    renderWithRouter(<SignupPage />)
+
+    expect(screen.getByRole('img', { name: /logo Code Connect/ })).toHaveAttribute(
+      'src',
+      '/banner-cadastro.webp',
+    )
+  })
 })

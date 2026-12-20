@@ -6,8 +6,8 @@ import { AuthTemplate } from '../components/templates/AuthTemplate'
 import { socialProviders } from './socialProviders'
 
 const bannerSources = [
-  { media: '(max-width: 767px)', srcSet: '/banner-login-mobile.png' },
-  { media: '(max-width: 1023px)', srcSet: '/banner-login-tablet.png' },
+  { media: '(max-width: 767px)', srcSet: '/banner-login-mobile.webp', width: 296, height: 360 },
+  { media: '(max-width: 1023px)', srcSet: '/banner-login-tablet.webp', width: 528, height: 415 },
 ]
 
 // Provisório: a API ainda não tem autenticação.
@@ -22,7 +22,8 @@ function handleSocialLogin(providerId: string) {
 export function LoginPage() {
   return (
     <AuthTemplate
-      bannerSrc="/banner-login.png"
+      bannerSrc="/banner-login.webp"
+      bannerSize={{ width: 407, height: 636 }}
       bannerSources={bannerSources}
       narrowForm
       bannerAlt="Pessoa programando em um computador, com o logo Code Connect"
