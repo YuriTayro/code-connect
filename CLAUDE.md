@@ -56,7 +56,8 @@ Unit tests sit beside the code as `*.spec.ts`; e2e tests are `test/*.e2e-spec.ts
 Endpoints, documented with Swagger at `/docs` (JSON at `/docs-json`):
 
 - `POST /users` signs up (`name`, `email`, `password`); `POST /auth/tokens` logs in and returns a JWT; `GET /users/me` returns the logged-in user.
-- Users live in an in-memory array inside `UsersService` (no ORM or database), so they are lost on restart. The access-token refresh token is in memory too.
+- Users live in an in-memory array inside `UsersService` (no ORM or database), so they are lost on restart. The refresh token that login returns is in memory too (`allowInMemoryStorage: true` in `AuthModule`, otherwise the package refuses to boot with `NODE_ENV=production`); there are no refresh or revoke endpoints yet.
+- Every HTTP error has the body `{ statusCode, message, error }`, enforced by `HttpErrorFilter` (the auth guard's 401 also carries `errorCode`).
 - Auth uses `@nestjs/authentication`: its guard is global, so every route requires a Bearer token unless marked `@Public()`. `JwtAuth` loads the user from the token's `sub`.
 - `JWT_SECRET` (32 bytes or more; `openssl rand -base64 32`) goes in `apps/api/.env`, as in `.env.example`; the API refuses to boot without it. The e2e config sets its own.
 - Shared app setup (validation pipe, Swagger) is `configureApp` in `src/app.setup.ts`; `main.ts` and the e2e tests both call it. Add DTO fields with `class-validator` plus `@ApiProperty`.
