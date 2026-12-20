@@ -41,7 +41,7 @@ pnpm workspace with two independent apps in `apps/*`:
 - `apps/web`: React 19 frontend built with Vite, using React Router, Tailwind CSS 4 and the Prompt font. Routes are declared in `src/router.tsx`.
 - `apps/api`: NestJS 12 backend. `src/main.ts` boots `src/app.module.ts` and listens on `PORT` (default 3000).
 
-The two apps are not connected yet: there is no Vite proxy, no CORS on the API and no shared package. `api` is still close to the generator template.
+The two apps are not connected yet: there is no Vite proxy, no CORS on the API and no shared package. `api` has signup, login and current-user endpoints (below), stored in memory.
 
 Root scripts are aliases over `pnpm --filter`. `pnpm dev` runs the `dev` script of each app, which is why `api` has `dev` in addition to `start:dev`.
 
@@ -52,6 +52,14 @@ The apps have separate toolchains and TypeScript majors (`web` on 7, `api` on 6)
 Follow `apps/api/AGENTS.md`: it covers NestJS 12 specifics (ESM with `.js` import extensions, Vitest instead of Jest, first-party packages) and the NestJS Observe instrumentation wired into `app.module.ts`.
 
 Unit tests sit beside the code as `*.spec.ts`; e2e tests are `test/*.e2e-spec.ts`.
+
+Endpoints, documented with Swagger at `/docs` (JSON at `/docs-json`):
+
+- `POST /users` signs up (`name`, `email`, `password`); `POST /auth/tokens` logs in and returns a JWT; `GET /users/me` returns the logged-in user.
+- Users live in an in-memory array inside `UsersService` (no ORM or database), so they are lost on restart. The access-token refresh token is in memory too.
+- Auth uses `@nestjs/authentication`: its guard is global, so every route requires a Bearer token unless marked `@Public()`. `JwtAuth` loads the user from the token's `sub`.
+- `JWT_SECRET` (32 bytes or more; `openssl rand -base64 32`) goes in `apps/api/.env`, as in `.env.example`; the API refuses to boot without it. The e2e config sets its own.
+- Shared app setup (validation pipe, Swagger) is `configureApp` in `src/app.setup.ts`; `main.ts` and the e2e tests both call it. Add DTO fields with `class-validator` plus `@ApiProperty`.
 
 ## Frontend conventions (`apps/web`)
 
