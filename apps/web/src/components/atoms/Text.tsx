@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 
 const sizes = {
-  md: 'text-[15px]',
-  base: 'text-lg',
-  lg: 'text-[22px]',
+  base: 'text-base',
+  lg: 'text-lg',
+  xl: 'text-xl',
 }
 
 type TextProps = {
@@ -11,6 +11,6 @@ type TextProps = {
   children: ReactNode
 }
 
-export function Text({ size = 'md', children }: TextProps) {
+export function Text({ size = 'base', children }: TextProps) {
   return <p className={sizes[size]}>{children}</p>
 }

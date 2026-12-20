@@ -3,8 +3,8 @@ import { Text } from '../atoms/Text'
 import { TextLink } from '../atoms/TextLink'
 
 const layouts = {
-  stacked: { container: 'items-center gap-2', promptSize: 'md' },
-  inline: { container: 'items-start md:flex-row md:items-center md:gap-2', promptSize: 'base' },
+  stacked: { container: 'items-center gap-2', promptSize: 'base' },
+  inline: { container: 'items-start md:flex-row md:items-center md:gap-2', promptSize: 'lg' },
 } as const
 
 type AuthRedirectProps = {
