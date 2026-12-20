@@ -6,5 +6,6 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    env: { JWT_SECRET: 'e2e-secret-with-at-least-32-bytes-0123456789' },
   },
 });
