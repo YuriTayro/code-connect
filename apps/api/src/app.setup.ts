@@ -1,5 +1,6 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { HttpErrorFilter } from './common/http-error.filter.js';
 
 /** Configuration shared by `main.ts` and the e2e tests. */
 export function configureApp(app: INestApplication): void {
@@ -10,6 +11,8 @@ export function configureApp(app: INestApplication): void {
       transform: true,
     }),
   );
+
+  app.useGlobalFilters(new HttpErrorFilter());
 
   const config = new DocumentBuilder()
     .setTitle('Code Connect API')

@@ -57,7 +57,17 @@ describe('Users (e2e)', () => {
     it('returns 409 for a duplicated email in a different case and with spaces', async () => {
       await signup(validBody).expect(201);
 
-      await signup({ ...validBody, email: ' Ana@X.COM ' }).expect(409);
+      const res = await signup({ ...validBody, email: ' Ana@X.COM ' }).expect(
+        409,
+      );
+
+      expect(res.headers.location).toBeUndefined();
+    });
+
+    it('does not send Location on a validation error', async () => {
+      const res = await signup({ ...validBody, email: 'nope' }).expect(400);
+
+      expect(res.headers.location).toBeUndefined();
     });
 
     it('returns 400 for passwords of 7 and 129 characters', async () => {
@@ -125,6 +135,24 @@ describe('Users (e2e)', () => {
         .get('/users/me')
         .set('Authorization', `Bearer ${token.slice(0, -3)}abc`)
         .expect(401);
+    });
+
+    it('uses the same error body shape for every 401', async () => {
+      const server = app.getHttpServer();
+      const shape = {
+        statusCode: 401,
+        message: expect.any(String),
+        error: 'Unauthorized',
+      };
+
+      const missing = await request(server).get('/users/me').expect(401);
+      const malformed = await request(server)
+        .get('/users/me')
+        .set('Authorization', 'Bearer not.a.jwt')
+        .expect(401);
+
+      expect(missing.body).toMatchObject(shape);
+      expect(malformed.body).toMatchObject(shape);
     });
 
     it('returns 401 for a valid token of a user that does not exist', async () => {

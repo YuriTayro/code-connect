@@ -28,6 +28,9 @@ const MIN_SECRET_BYTES = 32;
             audience: 'code-connect-web',
             ttl: '15m',
           },
+          // Refresh tokens live in memory, like the users (spec non-goal: no
+          // database yet). Without this the package refuses to boot in production.
+          allowInMemoryStorage: true,
         };
       },
     }),

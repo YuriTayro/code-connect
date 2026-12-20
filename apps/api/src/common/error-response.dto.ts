@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 /** The error shape every endpoint shares (Nest's default). */
 export class ErrorResponseDto {
@@ -14,4 +14,10 @@ export class ErrorResponseDto {
 
   @ApiProperty({ example: 'Bad Request' })
   error: string;
+
+  @ApiPropertyOptional({
+    description: 'Machine-readable reason, sent by the auth guard on 401.',
+    example: 'missing_credentials',
+  })
+  errorCode?: string;
 }

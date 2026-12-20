@@ -1,5 +1,5 @@
 import { CurrentUser, PasswordHasher, Public } from '@nestjs/authentication';
-import { Body, Controller, Get, Header, Post } from '@nestjs/common';
+import { Body, Controller, Get, Header, Post, Res } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -10,6 +10,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { ErrorResponseDto } from '../common/error-response.dto.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
@@ -26,7 +27,6 @@ export class UsersController {
 
   @Public()
   @Post()
-  @Header('Location', '/users/me')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Sign up a new user' })
   @ApiCreatedResponse({ type: UserResponseDto })
@@ -35,12 +35,17 @@ export class UsersController {
     type: ErrorResponseDto,
     description: 'Email already registered',
   })
-  async create(@Body() dto: CreateUserDto): Promise<UserResponseDto> {
+  async create(
+    @Body() dto: CreateUserDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<UserResponseDto> {
     const user = this.users.create({
       name: dto.name,
       email: dto.email,
       passwordHash: await this.passwordHasher.hash(dto.password),
     });
+    // Only on success: a Location on a 400 or 409 would be misleading.
+    res.location('/users/me');
     return UserResponseDto.from(user, {
       self: '/users/me',
       login: '/auth/tokens',

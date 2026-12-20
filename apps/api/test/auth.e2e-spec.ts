@@ -84,6 +84,13 @@ describe('Auth (e2e)', () => {
     await request(app.getHttpServer()).get('/').expect(200);
   });
 
+  it('boots with NODE_ENV=production using the in-memory stores', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+
+    const prodApp = await createApp();
+    await prodApp.close();
+  });
+
   it('fails to boot without a long enough JWT_SECRET', async () => {
     vi.stubEnv('JWT_SECRET', 'too-short');
 
