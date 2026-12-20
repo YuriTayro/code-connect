@@ -47,6 +47,13 @@ describe('Auth (e2e)', () => {
     expect(res.headers['cache-control']).toBe('no-store');
   });
 
+  it('accepts an email with surrounding spaces and other case', async () => {
+    await request(app.getHttpServer())
+      .post('/auth/tokens')
+      .send({ email: ' ANA@x.com ', password: 'correct-horse' })
+      .expect(200);
+  });
+
   it('returns 401 Invalid credentials for a wrong password', async () => {
     const res = await request(app.getHttpServer())
       .post('/auth/tokens')
