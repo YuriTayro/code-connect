@@ -1,4 +1,5 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 /** Configuration shared by `main.ts` and the e2e tests. */
 export function configureApp(app: INestApplication): void {
@@ -9,4 +10,12 @@ export function configureApp(app: INestApplication): void {
       transform: true,
     }),
   );
+
+  const config = new DocumentBuilder()
+    .setTitle('Code Connect API')
+    .setDescription('Signup, login and current user.')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config));
 }
