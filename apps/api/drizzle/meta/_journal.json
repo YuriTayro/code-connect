@@ -8,6 +8,20 @@
       "when": 1797951208576,
       "tag": "0000_create_users",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797972727333,
+      "tag": "0001_search_config",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797972742551,
+      "tag": "0002_open_rick_jones",
+      "breakpoints": true
     }
   ]
 }

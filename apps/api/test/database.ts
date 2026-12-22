@@ -15,5 +15,5 @@ export async function truncateUsers(db: Database): Promise<void> {
   if (!new URL(TEST_DATABASE_URL).pathname.endsWith('_test')) {
     throw new Error('TEST_DATABASE_URL must point to a database ending in _test');
   }
-  await db.execute(sql`truncate table users`);
+  await db.execute(sql`truncate table users cascade`);
 }
