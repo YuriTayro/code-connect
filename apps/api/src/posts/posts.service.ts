@@ -5,7 +5,7 @@ import { and, arrayContains, count, desc, eq, sql, type SQL } from 'drizzle-orm'
 import { pageOf, type Paginated } from '../common/page.js';
 import type { Database } from '../db/database.js';
 import { driverError } from '../db/driver-error.js';
-import { posts, users } from '../db/schema.js';
+import { postLikes, posts, users } from '../db/schema.js';
 import { toAuthor } from './author.js';
 import type { ListPostsDto } from './dto/list-posts.dto.js';
 import type {
@@ -74,6 +74,36 @@ export class PostsService {
       throw new NotFoundException('Post not found');
     }
     return { ...this.toSummary(row), code: row.post.code };
+  }
+
+  async assertExists(id: string): Promise<void> {
+    const [row] = isUUID(id)
+      ? await this.db
+          .select({ id: posts.id })
+          .from(posts)
+          .where(eq(posts.id, id))
+          .catch(driverError)
+      : [];
+    if (!row) {
+      throw new NotFoundException('Post not found');
+    }
+  }
+
+  async setLike(postId: string, userId: string, liked: boolean): Promise<void> {
+    await this.assertExists(postId);
+    if (liked) {
+      // The primary key, not a prior lookup, keeps concurrent likes to one.
+      await this.db
+        .insert(postLikes)
+        .values({ postId, userId })
+        .onConflictDoNothing()
+        .catch(driverError);
+      return;
+    }
+    await this.db
+      .delete(postLikes)
+      .where(and(eq(postLikes.postId, postId), eq(postLikes.userId, userId)))
+      .catch(driverError);
   }
 
   private select(viewerId?: string) {
