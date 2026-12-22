@@ -1,11 +1,12 @@
 import { createBrowserRouter, Navigate } from 'react-router'
-import { HomePage } from './pages/HomePage'
+import { AppLayout } from './pages/AppLayout'
+import { FeedPage } from './pages/FeedPage'
 import { LoginPage } from './pages/LoginPage'
 import { SignupPage } from './pages/SignupPage'
 
 export const router = createBrowserRouter([
-  { path: '/', element: <HomePage /> },
+  { element: <AppLayout />, children: [{ path: '/', element: <FeedPage /> }] },
   { path: '/login', element: <LoginPage /> },
   { path: '/cadastro', element: <SignupPage /> },
-  { path: '*', element: <Navigate to="/login" replace /> },
+  { path: '*', element: <Navigate to="/" replace /> },
 ])
