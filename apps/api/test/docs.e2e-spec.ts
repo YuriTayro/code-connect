@@ -44,6 +44,14 @@ describe('OpenAPI docs (e2e)', () => {
     expect(doc.paths['/auth/tokens'].post.security).toBeUndefined();
   });
 
+  it('documents the post endpoints, with bearer security on writes', () => {
+    expect(doc.paths['/posts'].post.security).toEqual([{ bearer: [] }]);
+    expect(doc.paths['/posts'].get.security).toBeUndefined();
+    expect(doc.paths['/posts/{id}/likes/me'].put.security).toEqual([{ bearer: [] }]);
+    expect(doc.paths['/posts/{id}/comments'].post.security).toEqual([{ bearer: [] }]);
+    expect(doc.paths['/tags'].get).toBeDefined();
+  });
+
   it('documents the request bodies', () => {
     const schemas = doc.components.schemas;
 

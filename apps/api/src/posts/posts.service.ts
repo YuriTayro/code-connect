@@ -7,6 +7,7 @@ import type { Database } from '../db/database.js';
 import { driverError } from '../db/driver-error.js';
 import { postLikes, posts, users } from '../db/schema.js';
 import { toAuthor } from './author.js';
+import type { CreatePostDto } from './dto/create-post.dto.js';
 import type { ListPostsDto } from './dto/list-posts.dto.js';
 import type {
   PostDetailDto,
@@ -73,7 +74,41 @@ export class PostsService {
     if (!row) {
       throw new NotFoundException('Post not found');
     }
-    return { ...this.toSummary(row), code: row.post.code };
+    return Object.assign(this.toSummary(row), { code: row.post.code });
+  }
+
+  async create(
+    authorId: string,
+    { title, description, code, tags }: CreatePostDto,
+    thumbnailKey?: string,
+  ): Promise<string> {
+    const [{ id }] = await this.db
+      .insert(posts)
+      .values({
+        authorId,
+        title,
+        description,
+        code: code || null,
+        tags,
+        thumbnailKey,
+      })
+      .returning({ id: posts.id })
+      .catch(driverError);
+    return id;
+  }
+
+  async thumbnailKey(id: string): Promise<string> {
+    const [row] = isUUID(id)
+      ? await this.db
+          .select({ key: posts.thumbnailKey })
+          .from(posts)
+          .where(eq(posts.id, id))
+          .catch(driverError)
+      : [];
+    if (!row?.key) {
+      throw new NotFoundException('Thumbnail not found');
+    }
+    return row.key;
   }
 
   async assertExists(id: string): Promise<void> {
