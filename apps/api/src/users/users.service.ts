@@ -1,8 +1,9 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { isUUID } from 'class-validator';
-import { DrizzleQueryError, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import type { Database } from '../db/database.js';
+import { driverError } from '../db/driver-error.js';
 import { users } from '../db/schema.js';
 import type { User } from './user.js';
 
@@ -10,14 +11,6 @@ const UNIQUE_VIOLATION = '23505';
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
-}
-
-/**
- * Drizzle's error message lists the query values (emails, password hashes),
- * which would end up in the logs. Only the driver error underneath is kept.
- */
-function driverError(error: unknown): never {
-  throw error instanceof DrizzleQueryError ? error.cause : error;
 }
 
 @Injectable()
