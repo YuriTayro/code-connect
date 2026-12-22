@@ -14,7 +14,7 @@
 
 - pnpm apenas, rodando dentro do WSL. ESM: imports relativos terminam em `.js`.
 - Contrato HTTP inalterado; erros `{ statusCode, message, error }`.
-- Volume em `/var/lib/postgresql`; porta `127.0.0.1:5432`.
+- Volume em `/var/lib/postgresql`; porta `127.0.0.1:5434`.
 - Testes só truncam bancos cujo nome termina em `_test`.
 
 ## Review Focus
@@ -34,7 +34,7 @@
 - Modify: `apps/api/package.json`, `apps/api/.env.example`, `apps/api/.env`
 
 **Interfaces:**
-- Produces: tabela `users` exportada de `schema.ts` (`id, name, email, passwordHash, createdAt`); `type Database = NodePgDatabase` em `database.ts`; scripts `db:generate` e `db:migrate`; URL `postgres://code_connect:code_connect@localhost:5432/code_connect`.
+- Produces: tabela `users` exportada de `schema.ts` (`id, name, email, passwordHash, createdAt`); `type Database = NodePgDatabase` em `database.ts`; scripts `db:generate` e `db:migrate`; URL `postgres://code_connect:code_connect@localhost:5434/code_connect`.
 
 - [ ] Criar o compose (`postgres:18`, usuário/senha/banco `code_connect`, volume `postgres_data`, healthcheck `pg_isready`).
 - [ ] `pnpm --filter api add @nestjs/drizzle drizzle-orm pg` e `pnpm --filter api add -D drizzle-kit @types/pg`.

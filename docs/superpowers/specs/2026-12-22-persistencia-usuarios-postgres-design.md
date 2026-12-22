@@ -25,7 +25,7 @@ Escolhida pelo usuário em 2026-12-22: Drizzle, na versão estável (`drizzle-or
 
 ## Desenho
 
-- `postgres:18`, volume nomeado montado em `/var/lib/postgresql` (caminho do Postgres 18), healthcheck, porta 5432 (a 5433 é de outro projeto).
+- `postgres:18`, volume nomeado montado em `/var/lib/postgresql` (caminho do Postgres 18), healthcheck, porta 5434 (5432 e 5433 já estão em uso).
 - `DATABASE_URL` em `apps/api/.env` e `.env.example`.
 - Tabela `users`: `id` uuid, `name`, `email` único, `password_hash`, `created_at`.
 - E-mail duplicado: a restrição única gera o 409, inclusive em cadastros simultâneos.

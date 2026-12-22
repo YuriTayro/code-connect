@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: code_connect
+      POSTGRES_PASSWORD: code_connect # local development only
+      POSTGRES_DB: code_connect
+    ports:
+      - '127.0.0.1:5434:5432'
+    volumes:
+      # Postgres 18 keeps its data below this directory, not in /data.
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U code_connect -d code_connect']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres_data:
