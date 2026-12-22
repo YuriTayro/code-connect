@@ -17,8 +17,12 @@ function findClipped(page: Page) {
         const outside = rect.right > width + 1 || rect.left < -1
         const cut =
           style.overflow !== 'visible' &&
+          // O corte em linhas é proposital; o texto inteiro está na página do post.
+          style.webkitLineClamp === 'none' &&
           (element.scrollWidth > element.clientWidth + 1 ||
             element.scrollHeight > element.clientHeight + 1)
+        // Texto só para leitores de tela é recortado de propósito.
+        if (element.closest('.sr-only')) return false
         return rect.width > 0 && (outside || (cut && element.tagName !== 'INPUT'))
       })
       .map(describe)
@@ -29,34 +33,37 @@ function findClipped(page: Page) {
 }
 
 test('2.4.2 cada rota tem um título próprio', async ({ page }) => {
-  const titles: string[] = []
-  for (const { path } of screens) {
-    await open(page, path)
-    titles.push(await page.title())
+  const titles = new Map<string, string>()
+  for (const screen of screens) {
+    await open(page, screen)
+    titles.set(new URL(page.url()).pathname, await page.title())
   }
 
-  expect(new Set(titles).size, `títulos encontrados: ${titles.join(' | ')}`).toBe(screens.length)
+  const found = [...titles.values()]
+  expect(new Set(found).size, `títulos encontrados: ${found.join(' | ')}`).toBe(titles.size)
 })
 
-for (const { path, states } of screens) {
-  test(`1.4.10 reflow em 320px: ${path}`, async ({ page }) => {
+for (const screen of screens) {
+  const { name } = screen
+
+  test(`1.4.10 reflow em 320px: ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 })
-    for (const reach of Object.values(states)) {
-      await open(page, path)
-      await reach(page)
+    for (const [index, reach] of Object.values(screen.states).entries()) {
+      await open(page, screen)
+      if (index > 0) await reach(page)
       expect(await findClipped(page)).toEqual([])
     }
   })
 
-  test(`1.4.4 texto a 200%: ${path}`, async ({ page }) => {
-    await open(page, path)
+  test(`1.4.4 texto a 200%: ${name}`, async ({ page }) => {
+    await open(page, screen)
     await page.addStyleTag({ content: 'html { font-size: 200% }' })
 
     expect(await findClipped(page)).toEqual([])
   })
 
-  test(`1.4.12 espaçamento de texto: ${path}`, async ({ page }) => {
-    await open(page, path)
+  test(`1.4.12 espaçamento de texto: ${name}`, async ({ page }) => {
+    await open(page, screen)
     await page.addStyleTag({
       content: `
         * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
@@ -67,8 +74,8 @@ for (const { path, states } of screens) {
     expect(await findClipped(page)).toEqual([])
   })
 
-  test(`1.4.3 contraste dos campos de texto: ${path}`, async ({ page }) => {
-    await open(page, path)
+  test(`1.4.3 contraste dos campos de texto: ${name}`, async ({ page }) => {
+    await open(page, screen)
 
     const lowContrast = await page.evaluate(() => {
       const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
@@ -101,10 +108,14 @@ for (const { path, states } of screens) {
     expect(lowContrast).toEqual([])
   })
 
-  test(`2.1.1 e 2.4.7 teclado e foco visível: ${path}`, async ({ page }) => {
-    await open(page, path)
-    const focusable = page.locator('a[href], button, input, select, textarea, [tabindex="0"]')
-    const total = await focusable.count()
+  test(`2.1.1 e 2.4.7 teclado e foco visível: ${name}`, async ({ page }) => {
+    await open(page, screen)
+    // Marca cada controle: vários têm o mesmo nome, como o "Curtir" de cada post.
+    const total = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLInputElement>('a[href], button, input, select, textarea, [tabindex="0"]')]
+        .filter((element) => element.getClientRects().length > 0 && !element.disabled)
+        .map((element, index) => (element.dataset.tab = String(index))).length,
+    )
 
     const reached = new Set<string>()
     const withoutIndicator: string[] = []
@@ -113,14 +124,18 @@ for (const { path, states } of screens) {
       const focused = await page.evaluate(() => {
         const element = document.activeElement as HTMLElement
         const style = getComputedStyle(element)
+        // Na busca, o contorno fica no formulário em volta do campo.
+        const around = element.parentElement && getComputedStyle(element.parentElement)
         return {
+          id: element.dataset.tab,
           name: `${element.tagName.toLowerCase()} "${element.textContent?.trim() || element.getAttribute('name')}"`,
           visible:
             (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0) ||
-            style.boxShadow !== 'none',
+            style.boxShadow !== 'none' ||
+            (element.getAttribute('type') === 'search' && around?.outlineStyle !== 'none'),
         }
       })
-      reached.add(focused.name)
+      if (focused.id) reached.add(focused.id)
       if (!focused.visible) withoutIndicator.push(focused.name)
     }
 

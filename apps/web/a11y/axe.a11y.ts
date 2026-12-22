@@ -4,11 +4,12 @@ import { open, screens } from './pages'
 
 const wcagAA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
-for (const { path, states } of screens) {
-  for (const [state, reach] of Object.entries(states)) {
-    test(`axe: ${path} (${state})`, async ({ page }, testInfo) => {
-      await open(page, path)
-      await reach(page)
+for (const screen of screens) {
+  for (const [index, [state, reach]] of Object.entries(screen.states).entries()) {
+    test(`axe: ${screen.name} (${state})`, async ({ page }, testInfo) => {
+      await open(page, screen)
+      // O primeiro estado já foi alcançado ao abrir.
+      if (index > 0) await reach(page)
       // Os símbolos decorativos ficam atrás do cartão opaco, mas fazem o axe
       // desistir de medir o contraste de todo o texto (bgOverlap).
       await page.addStyleTag({ content: 'main > div:has(> img[src="/symbol.webp"]) { display: none }' })
