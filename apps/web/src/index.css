@@ -1,9 +1,12 @@
 @import '@fontsource/prompt/400.css';
 @import '@fontsource/prompt/600.css';
+@import '@fontsource/roboto-mono/400.css';
 @import 'tailwindcss';
 
 @theme {
   --font-sans: 'Prompt', system-ui, sans-serif;
+
+  --font-mono: 'Roboto Mono', ui-monospace, monospace;
 
   /* Paleta do projeto, com os nomes das variáveis do Figma */
   --color-graphite: #00090e; /* Grafite */
@@ -12,6 +15,7 @@
   --color-offwhite: #e1e1e1; /* Offwhite */
   --color-green: #81fe88; /* Verde destaque */
   --color-petrol: #132e35; /* Verde petróleo */
+  --color-silver: #bcbcbc; /* Cinza Claro */
 
   /* Papéis usados pelos componentes */
   --color-page: var(--color-graphite);
@@ -20,6 +24,7 @@
   --color-muted: var(--color-gray);
   --color-primary: var(--color-green);
   --color-ink: var(--color-offwhite);
+  --color-ink-soft: var(--color-silver);
   --color-ink-strong: var(--color-petrol);
   --color-danger: var(--color-red-400);
 }

@@ -293,6 +293,9 @@ importers:
       '@fontsource/prompt':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/roboto-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
       axios:
         specifier: ^1.22.0
         version: 1.22.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
@@ -893,6 +896,9 @@ packages:
 
   '@fontsource/prompt@5.3.1':
     resolution: {integrity: sha512-vPbjkYuCyFJi9yJx4O8YHcFn1PDi1rkmzE2G9ROAN9cMdlozXBntA6Mc7E8yM7PnRe12PL/Skael7LQUNr4Oqw==}
+
+  '@fontsource/roboto-mono@5.3.1':
+    resolution: {integrity: sha512-yjxz2b7hK2UgC+cL2GTslEH5lQwSiG9kjryGvUek1lySCq/3Z04k4CqDeho0CAEo/v9zGDXK7HFZ/F3tt47HsA==}
 
   '@inquirer/ansi@2.1.2':
     resolution: {integrity: sha512-gs91nc/KlpNAEWKdSrxZ+Sqwv/IxWMXvGkORdr0gmAz1eDre1o9Y7RCusRMS78TvUyNGiy+nPjQpIsMk2FDZfg==}
@@ -3888,6 +3894,8 @@ snapshots:
       '@noble/hashes': 1.8.2
 
   '@fontsource/prompt@5.3.1': {}
+
+  '@fontsource/roboto-mono@5.3.1': {}
 
   '@inquirer/ansi@2.1.2': {}
 
