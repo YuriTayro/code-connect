@@ -1,3 +1,8 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { logIn } from '../api/auth'
+import { errorMessage } from '../api/errorMessage'
+import { saveToken } from '../api/session'
 import { ClipboardIcon } from '../components/atoms/icons/ClipboardIcon'
 import { AuthRedirect } from '../components/organisms/AuthRedirect'
 import { LoginForm, type LoginCredentials } from '../components/organisms/LoginForm'
@@ -10,16 +15,27 @@ const bannerSources = [
   { media: '(max-width: 1023px)', srcSet: '/banner-login-tablet.webp', width: 528, height: 415 },
 ]
 
-// Provisório: a API ainda não tem autenticação.
-function handleLogin({ identifier, remember }: LoginCredentials) {
-  console.info('Login enviado', { identifier, remember })
-}
-
 function handleSocialLogin(providerId: string) {
   console.info('Login social', providerId)
 }
 
 export function LoginPage() {
+  const navigate = useNavigate()
+  const [error, setError] = useState<string>()
+  const [pending, setPending] = useState(false)
+
+  async function handleLogin({ email, password, remember }: LoginCredentials) {
+    setError(undefined)
+    setPending(true)
+    try {
+      saveToken(await logIn({ email, password }), remember)
+      navigate('/')
+    } catch (failure) {
+      setError(errorMessage(failure, { 401: 'Email ou senha incorretos.' }))
+      setPending(false)
+    }
+  }
+
   return (
     <AuthTemplate
       bannerSrc="/banner-login.webp"
@@ -41,7 +57,7 @@ export function LoginPage() {
         </>
       }
     >
-      <LoginForm onSubmit={handleLogin} />
+      <LoginForm onSubmit={handleLogin} error={error} pending={pending} />
     </AuthTemplate>
   )
 }

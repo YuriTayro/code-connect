@@ -3,6 +3,7 @@ import { Button } from '../atoms/Button'
 import { ArrowRightIcon } from '../atoms/icons/ArrowRightIcon'
 import { CheckboxField } from '../molecules/CheckboxField'
 import { FormField } from '../molecules/FormField'
+import { emailPattern } from './emailPattern'
 
 export type SignupData = {
   name: string
@@ -16,11 +17,11 @@ type Errors = Partial<Record<TextField, string>>
 
 type SignupFormProps = {
   onSubmit: (data: SignupData) => void
+  error?: string
+  pending?: boolean
 }
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-export function SignupForm({ onSubmit }: SignupFormProps) {
+export function SignupForm({ onSubmit, error, pending }: SignupFormProps) {
   const [values, setValues] = useState<SignupData>({
     name: '',
     email: '',
@@ -43,6 +44,8 @@ export function SignupForm({ onSubmit }: SignupFormProps) {
     if (!data.email) nextErrors.email = 'Informe seu email.'
     else if (!emailPattern.test(data.email)) nextErrors.email = 'Informe um email válido.'
     if (!data.password) nextErrors.password = 'Informe sua senha.'
+    else if (data.password.length < 8)
+      nextErrors.password = 'A senha precisa de pelo menos 8 caracteres.'
     setErrors(nextErrors)
 
     const [firstInvalid] = Object.keys(nextErrors)
@@ -61,6 +64,7 @@ export function SignupForm({ onSubmit }: SignupFormProps) {
           label="Nome"
           name="name"
           autoComplete="name"
+          maxLength={100}
           placeholder="Nome completo"
           value={values.name}
           error={errors.name}
@@ -81,6 +85,7 @@ export function SignupForm({ onSubmit }: SignupFormProps) {
           name="password"
           type="password"
           autoComplete="new-password"
+          maxLength={128}
           placeholder="******"
           value={values.password}
           error={errors.password}
@@ -100,8 +105,14 @@ export function SignupForm({ onSubmit }: SignupFormProps) {
         />
       </div>
 
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-danger">
+          {error}
+        </p>
+      )}
+
       <div className="mt-8">
-        <Button type="submit" icon={<ArrowRightIcon />}>
+        <Button type="submit" disabled={pending} icon={<ArrowRightIcon />}>
           Cadastrar
         </Button>
       </div>

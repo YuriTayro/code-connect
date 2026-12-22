@@ -11,9 +11,9 @@ describe('LoginForm', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Login' }))
 
-    expect(screen.getByText('Informe seu email ou usuário.')).toBeInTheDocument()
+    expect(screen.getByText('Informe seu email.')).toBeInTheDocument()
     expect(screen.getByText('Informe sua senha.')).toBeInTheDocument()
-    expect(screen.getByLabelText('Email ou usuário')).toHaveFocus()
+    expect(screen.getByLabelText('Email')).toHaveFocus()
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
@@ -21,16 +21,34 @@ describe('LoginForm', () => {
     const onSubmit = vi.fn()
     renderWithRouter(<LoginForm onSubmit={onSubmit} />)
 
-    await userEvent.type(screen.getByLabelText('Email ou usuário'), 'usuario123')
+    await userEvent.type(screen.getByLabelText('Email'), 'ana@x.com')
     await userEvent.type(screen.getByLabelText('Senha'), 'segredo')
     await userEvent.click(screen.getByRole('checkbox', { name: 'Lembrar-me' }))
     await userEvent.click(screen.getByRole('button', { name: 'Login' }))
 
     expect(onSubmit).toHaveBeenCalledWith({
-      identifier: 'usuario123',
+      email: 'ana@x.com',
       password: 'segredo',
       remember: true,
     })
+  })
+
+  it('rejects an invalid email', async () => {
+    const onSubmit = vi.fn()
+    renderWithRouter(<LoginForm onSubmit={onSubmit} />)
+
+    await userEvent.type(screen.getByLabelText('Email'), 'usuario123')
+    await userEvent.click(screen.getByRole('button', { name: 'Login' }))
+
+    expect(screen.getByText('Informe um email válido.')).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('shows the server error and blocks a second submit while pending', () => {
+    renderWithRouter(<LoginForm onSubmit={vi.fn()} error="Falhou." pending />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Falhou.')
+    expect(screen.getByRole('button', { name: 'Login' })).toBeDisabled()
   })
 
   it('offers password recovery', () => {

@@ -41,20 +41,38 @@ describe('SignupForm', () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
+  it('rejects a password shorter than 8 characters', async () => {
+    const onSubmit = vi.fn()
+    render(<SignupForm onSubmit={onSubmit} />)
+
+    await userEvent.type(screen.getByLabelText('Senha'), '1234567')
+    await submit()
+
+    expect(screen.getByText('A senha precisa de pelo menos 8 caracteres.')).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('shows the server error and blocks a second submit while pending', () => {
+    render(<SignupForm onSubmit={vi.fn()} error="Falhou." pending />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Falhou.')
+    expect(screen.getByRole('button', { name: 'Cadastrar' })).toBeDisabled()
+  })
+
   it('submits the typed data without surrounding spaces', async () => {
     const onSubmit = vi.fn()
     render(<SignupForm onSubmit={onSubmit} />)
 
     await userEvent.type(screen.getByLabelText('Nome'), ' Ana ')
     await userEvent.type(screen.getByLabelText('Email'), '  ana@x.com  ')
-    await userEvent.type(screen.getByLabelText('Senha'), '123')
+    await userEvent.type(screen.getByLabelText('Senha'), 'segredo123')
     await userEvent.click(screen.getByRole('checkbox', { name: 'Lembrar-me' }))
     await submit()
 
     expect(onSubmit).toHaveBeenCalledWith({
       name: 'Ana',
       email: 'ana@x.com',
-      password: '123',
+      password: 'segredo123',
       remember: true,
     })
   })
