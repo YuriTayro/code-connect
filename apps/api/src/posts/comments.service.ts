@@ -11,6 +11,13 @@ import type { CommentDto } from './dto/comment-response.dto.js';
 import type { CreateCommentDto } from './dto/create-comment.dto.js';
 import { PostsService } from './posts.service.js';
 
+interface CommentRow {
+  id: string;
+  body: string;
+  createdAt: Date;
+  authorName: string;
+}
+
 @Injectable()
 export class CommentsService {
   constructor(
@@ -100,10 +107,7 @@ export class CommentsService {
       .$dynamic();
   }
 
-  private toComment(
-    row: { id: string; body: string; createdAt: Date; authorName: string },
-    replies: Parameters<CommentsService['toComment']>[0][] = [],
-  ): CommentDto {
+  private toComment(row: CommentRow, replies: CommentRow[] = []): CommentDto {
     return {
       id: row.id,
       body: row.body,
