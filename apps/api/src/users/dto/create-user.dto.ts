@@ -5,6 +5,7 @@ import {
   IsString,
   MaxLength,
   MinLength,
+  NotContains,
 } from 'class-validator';
 import { Trim } from '../../common/trim.js';
 
@@ -14,6 +15,8 @@ export class CreateUserDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
+  // Postgres text cannot hold NUL: reject it here instead of failing with 500.
+  @NotContains('\0')
   name: string;
 
   @ApiProperty({

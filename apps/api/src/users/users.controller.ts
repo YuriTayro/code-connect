@@ -39,10 +39,11 @@ export class UsersController {
     @Body() dto: CreateUserDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<UserResponseDto> {
-    const user = this.users.create({
+    const passwordHash = await this.passwordHasher.hash(dto.password);
+    const user = await this.users.create({
       name: dto.name,
       email: dto.email,
-      passwordHash: await this.passwordHasher.hash(dto.password),
+      passwordHash,
     });
     // Only on success: a Location on a 400 or 409 would be misleading.
     res.location('/users/me');

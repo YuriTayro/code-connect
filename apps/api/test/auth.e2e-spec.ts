@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { createTestDatabase, truncateUsers } from './database.js';
 import { configureApp } from './../src/app.setup.js';
 import { AuthService } from './../src/auth/auth.service.js';
 import { UsersService } from './../src/users/users.service.js';
@@ -18,12 +19,18 @@ async function createApp(): Promise<INestApplication<App>> {
 }
 
 describe('Auth (e2e)', () => {
+  const db = createTestDatabase();
   let app: INestApplication<App>;
 
+  afterAll(async () => {
+    await db.$client.end();
+  });
+
   beforeEach(async () => {
+    await truncateUsers(db);
     app = await createApp();
     const auth = app.get(AuthService);
-    app.get(UsersService).create({
+    await app.get(UsersService).create({
       name: 'Ana',
       email: 'ana@x.com',
       passwordHash: await auth.hashPassword('correct-horse'),
@@ -84,7 +91,7 @@ describe('Auth (e2e)', () => {
     await request(app.getHttpServer()).get('/').expect(200);
   });
 
-  it('boots with NODE_ENV=production using the in-memory stores', async () => {
+  it('boots with NODE_ENV=production using the in-memory token store', async () => {
     vi.stubEnv('NODE_ENV', 'production');
 
     const prodApp = await createApp();

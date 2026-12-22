@@ -19,7 +19,7 @@ export class AuthService {
     email: string,
     password: string,
   ): Promise<User | null> {
-    const user = this.users.findByEmail(email);
+    const user = await this.users.findByEmail(email);
     // Always verify, even without a user, so timing does not reveal emails.
     const valid = await this.passwordHasher.verify(password, user?.passwordHash);
     return valid && user ? user : null;

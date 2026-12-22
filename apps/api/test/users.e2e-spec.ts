@@ -1,9 +1,11 @@
 import { TokenService } from '@nestjs/authentication';
+import { sql } from 'drizzle-orm';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { createTestDatabase, truncateUsers } from './database.js';
 import { configureApp } from './../src/app.setup.js';
 
 const validBody = {
@@ -13,6 +15,7 @@ const validBody = {
 };
 
 describe('Users (e2e)', () => {
+  const db = createTestDatabase();
   let app: INestApplication<App>;
 
   const signup = (body: object) =>
@@ -26,7 +29,12 @@ describe('Users (e2e)', () => {
     return res.body.accessToken;
   };
 
+  afterAll(async () => {
+    await db.$client.end();
+  });
+
   beforeEach(async () => {
+    await truncateUsers(db);
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -93,6 +101,25 @@ describe('Users (e2e)', () => {
     it('returns 400 for an invalid email or an empty name', async () => {
       await signup({ ...validBody, email: 'not-an-email' }).expect(400);
       await signup({ ...validBody, name: '' }).expect(400);
+    });
+  });
+
+  describe('database', () => {
+    it('returns 400 for a name with a NUL character', async () => {
+      await signup({ ...validBody, name: 'A\u0000na' }).expect(400);
+    });
+
+    it('survives the database dropping its connections', async () => {
+      await signup(validBody).expect(201);
+
+      // What a Postgres restart does to the connections the API holds.
+      await db.execute(sql`
+        select pg_terminate_backend(pid) from pg_stat_activity
+        where datname = current_database() and pid <> pg_backend_pid()
+      `);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+
+      await signup({ ...validBody, email: 'bia@x.com' }).expect(201);
     });
   });
 

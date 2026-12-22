@@ -1,21 +1,28 @@
 import { PasswordHasher } from '@nestjs/authentication';
+import { createTestDatabase, truncateUsers } from '../../test/database.js';
 import { UsersService } from '../users/users.service.js';
 import { AuthService } from './auth.service.js';
 
 describe('AuthService', () => {
+  const db = createTestDatabase();
   let users: UsersService;
   let hasher: PasswordHasher;
   let service: AuthService;
 
   beforeEach(async () => {
-    users = new UsersService();
+    await truncateUsers(db);
+    users = new UsersService(db);
     hasher = new PasswordHasher({ logN: 10 });
     service = new AuthService(users, hasher);
-    users.create({
+    await users.create({
       name: 'Ana',
       email: 'ana@x.com',
       passwordHash: await service.hashPassword('correct-horse'),
     });
+  });
+
+  afterAll(async () => {
+    await db.$client.end();
   });
 
   it('returns the user for a correct password', async () => {
