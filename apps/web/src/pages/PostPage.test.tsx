@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { addComment, getPost, listComments, type Comment, type Paginated } from '../api/posts'
@@ -123,5 +123,17 @@ describe('PostPage', () => {
     render()
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Post não encontrado.' })).toBeInTheDocument()
+  })
+
+  it('stops showing my like when I leave', async () => {
+    saveToken('jwt', false)
+    vi.mocked(getPost).mockResolvedValue(aPost({ likedByMe: true }))
+    render()
+    const like = await screen.findByRole('button', { name: /^Curtir/ })
+    expect(like).toHaveAttribute('aria-pressed', 'true')
+
+    act(() => clearToken())
+
+    expect(like).toHaveAttribute('aria-pressed', 'false')
   })
 })

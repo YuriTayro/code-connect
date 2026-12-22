@@ -10,7 +10,7 @@ export function renderRoute(path: string, page: ReactElement, entry = path) {
       <Routes>
         <Route path={path} element={page} />
         {['/', '/login'].filter((other) => other !== path).map((other) => (
-          <Route key={other} path={other} element={<p>rota {other}</p>} />
+          <Route key={other} path={other} element={<CurrentPath />} />
         ))}
         <Route path="*" element={<CurrentPath />} />
       </Routes>

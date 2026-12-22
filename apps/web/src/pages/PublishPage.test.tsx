@@ -80,4 +80,25 @@ describe('PublishPage', () => {
 
     expect(screen.getByText('rota /')).toBeInTheDocument()
   })
+
+  it('keeps the draft when the session expires, and asks to come back', async () => {
+    saveToken('old', false)
+    vi.mocked(createPost).mockRejectedValue(httpError(401))
+    const first = render()
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Código (opcional)' }), 'const a = 1')
+    await userEvent.type(screen.getByRole('textbox', { name: 'Tags' }), 'React{Enter}')
+    await send()
+
+    expect(await screen.findByText('volta para /publicar')).toBeInTheDocument()
+    first.unmount()
+    saveToken('new', false)
+    render()
+
+    expect(screen.getByRole('textbox', { name: 'Nome do projeto' })).toHaveValue('Meu projeto')
+    expect(screen.getByRole('textbox', { name: 'Descrição' })).toHaveValue('Um resumo')
+    expect(screen.getByRole('textbox', { name: 'Código (opcional)' })).toHaveValue('const a = 1')
+    expect(screen.getByRole('button', { name: 'Remover React' })).toBeInTheDocument()
+    expect(sessionStorage.getItem('code-connect.draft')).toBeNull()
+  })
 })

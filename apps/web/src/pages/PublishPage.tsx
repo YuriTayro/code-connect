@@ -7,11 +7,20 @@ import { clearToken } from '../api/session'
 import { useIsLoggedIn } from '../api/useIsLoggedIn'
 import { PublishForm } from '../components/organisms/PublishForm'
 
+// O token dura 15 minutos: o texto não pode se perder junto com a sessão.
+const DRAFT = 'code-connect.draft'
+
+function readDraft(): Omit<NewPost, 'thumbnail'> | undefined {
+  const saved = sessionStorage.getItem(DRAFT)
+  return saved ? JSON.parse(saved) : undefined
+}
+
 export function PublishPage() {
   const navigate = useNavigate()
   const isLoggedIn = useIsLoggedIn()
   const [error, setError] = useState<string>()
   const [pending, setPending] = useState(false)
+  const [draft] = useState(readDraft)
   // Quem saiu da tela durante o envio não é puxado de volta.
   const active = useRef(true)
 
@@ -22,7 +31,12 @@ export function PublishPage() {
     }
   }, [])
 
-  if (!isLoggedIn) return <Navigate to="/login" replace />
+  // Só depois de entrar de novo o rascunho foi para a tela e pode sair do navegador.
+  useEffect(() => {
+    if (isLoggedIn) sessionStorage.removeItem(DRAFT)
+  }, [isLoggedIn])
+
+  if (!isLoggedIn) return <Navigate to="/login" replace state={{ from: '/publicar' }} />
 
   async function publish(input: NewPost) {
     setPending(true)
@@ -32,7 +46,11 @@ export function PublishPage() {
       if (active.current) navigate(`/posts/${id}`)
     } catch (failure) {
       // Sem token, a própria tela leva ao login.
-      if (isAxiosError(failure) && failure.response?.status === 401) return clearToken()
+      if (isAxiosError(failure) && failure.response?.status === 401) {
+        // A imagem não cabe no rascunho; é escolhida de novo.
+        sessionStorage.setItem(DRAFT, JSON.stringify({ ...input, thumbnail: undefined }))
+        return clearToken()
+      }
       setError(
         errorMessage(failure, {
           400: 'Confira os campos e tente novamente.',
@@ -47,7 +65,7 @@ export function PublishPage() {
   return (
     <>
       <title>Publicar | Code Connect</title>
-      <PublishForm onSubmit={publish} onDiscard={() => navigate('/')} error={error} pending={pending} />
+      <PublishForm initial={draft} onSubmit={publish} onDiscard={() => navigate('/')} error={error} pending={pending} />
     </>
   )
 }

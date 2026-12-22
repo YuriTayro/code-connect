@@ -217,4 +217,15 @@ describe('FeedPage', () => {
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/posts/1`)
     expect(await screen.findByText('Link copiado!')).toBeInTheDocument()
   })
+
+  it('stops showing my likes when I leave', async () => {
+    saveToken('jwt', false)
+    vi.mocked(listPosts).mockResolvedValue(pageOf([aPost({ likedByMe: true })]))
+    render()
+    expect(await like()).toHaveAttribute('aria-pressed', 'true')
+
+    act(() => clearToken())
+
+    expect(await like()).toHaveAttribute('aria-pressed', 'false')
+  })
 })

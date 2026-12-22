@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { errorMessage } from '../api/errorMessage'
 import { listPosts, listTags, type PostSummary, type Sort, type TagCount } from '../api/posts'
+import { useIsLoggedIn } from '../api/useIsLoggedIn'
 import { Button } from '../components/atoms/Button'
 import { Tag } from '../components/atoms/Tag'
 import { Toast } from '../components/atoms/Toast'
@@ -88,6 +89,7 @@ export function FeedPage() {
 
 function Results({ q, tags, sort }: Filters) {
   const { toggleLike, share, message } = usePostInteractions()
+  const isLoggedIn = useIsLoggedIn()
   const [posts, setPosts] = useState<PostSummary[]>()
   // Cada pedido é um objeto novo: repetir a mesma página depois de uma falha também dispara.
   const [request, setRequest] = useState({ page: 1 })
@@ -134,7 +136,10 @@ function Results({ q, tags, sort }: Filters) {
         <ul className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {posts.map((post) => (
             <li key={post.id} className="min-w-0">
-              <PostCard post={post} onLike={() => toggleLike(post, replace)} onShare={() => share(post)} />
+              <PostCard
+                // Quem saiu não continua vendo as próprias curtidas.
+                post={{ ...post, likedByMe: isLoggedIn && post.likedByMe }}
+                onLike={() => toggleLike(post, replace)} onShare={() => share(post)} />
             </li>
           ))}
         </ul>

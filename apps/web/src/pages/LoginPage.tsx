@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { logIn } from '../api/auth'
 import { errorMessage } from '../api/errorMessage'
 import { saveToken } from '../api/session'
@@ -21,6 +21,8 @@ function handleSocialLogin(providerId: string) {
 
 export function LoginPage() {
   const navigate = useNavigate()
+  // Quem foi mandado para cá volta para onde estava.
+  const from: string = useLocation().state?.from ?? '/'
   const [error, setError] = useState<string>()
   const [pending, setPending] = useState(false)
 
@@ -29,7 +31,7 @@ export function LoginPage() {
     setPending(true)
     try {
       saveToken(await logIn({ email, password }), remember)
-      navigate('/')
+      navigate(from)
     } catch (failure) {
       setError(errorMessage(failure, { 401: 'Email ou senha incorretos.' }))
       setPending(false)

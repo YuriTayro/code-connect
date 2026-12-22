@@ -1,8 +1,10 @@
-import { screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { logIn } from '../api/auth'
 import { clearToken, getToken } from '../api/session'
+import { CurrentPath } from '../test/CurrentPath'
 import { httpError } from '../test/httpError'
 import { renderRoute } from '../test/renderRoute'
 import { renderWithRouter } from '../test/renderWithRouter'
@@ -73,5 +75,21 @@ describe('LoginPage', () => {
     renderWithRouter(<LoginPage />)
 
     expect(document.title).toBe('Login | Code Connect')
+  })
+
+  it('goes back to the page that asked for the login', async () => {
+    vi.mocked(logIn).mockResolvedValue('jwt')
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/login', state: { from: '/publicar' } }]}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="*" element={<CurrentPath />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    await logInAs('ana@x.com', 'segredo123')
+
+    expect(await screen.findByText('rota /publicar')).toBeInTheDocument()
   })
 })

@@ -22,17 +22,19 @@ function withTag(tags: string[], draft: string) {
 }
 
 type PublishFormProps = {
+  /** Texto para começar preenchido, como o rascunho de uma sessão que expirou. */
+  initial?: Omit<NewPost, 'thumbnail'>
   onSubmit: (input: NewPost) => void
   onDiscard: () => void
   error?: string
   pending?: boolean
 }
 
-export function PublishForm({ onSubmit, onDiscard, error, pending = false }: PublishFormProps) {
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [code, setCode] = useState('')
-  const [tags, setTags] = useState<string[]>([])
+export function PublishForm({ initial, onSubmit, onDiscard, error, pending = false }: PublishFormProps) {
+  const [title, setTitle] = useState(initial?.title ?? '')
+  const [description, setDescription] = useState(initial?.description ?? '')
+  const [code, setCode] = useState(initial?.code ?? '')
+  const [tags, setTags] = useState<string[]>(initial?.tags ?? [])
   const [draft, setDraft] = useState('')
   const [image, setImage] = useState<{ file: File; url: string }>()
   const [imageError, setImageError] = useState<string>()

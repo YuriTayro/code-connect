@@ -85,7 +85,7 @@ function PostView({ id }: { id: string }) {
     } catch (failure) {
       if (isAxiosError(failure) && failure.response?.status === 401) {
         clearToken()
-        navigate('/login')
+        navigate('/login', { state: { from: `/posts/${id}` } })
       }
       return false
     }
@@ -106,7 +106,8 @@ function PostView({ id }: { id: string }) {
     <div className="flex flex-col gap-10">
       <title>{`${post.title} | Code Connect`}</title>
       <PostCard
-        post={post}
+        // Quem saiu não continua vendo as próprias curtidas.
+        post={{ ...post, likedByMe: isLoggedIn && post.likedByMe }}
         size="full"
         onLike={() => toggleLike(post, (next) => setPost((current) => current && { ...current, ...next, commentsCount: current.commentsCount }))}
         onShare={() => share(post)}
