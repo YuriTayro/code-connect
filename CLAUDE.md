@@ -18,6 +18,7 @@ Use pnpm only, from the repository root.
 pnpm install
 pnpm db:up                            # Postgres (docker-compose.yml), needed by the api and its tests
 pnpm db:migrate                       # apply pending migrations
+pnpm db:seed                          # mock users, posts and comments (builds the api first; safe to rerun)
 pnpm --filter api db:generate         # new migration after editing src/db/schema.ts
 pnpm dev                              # web (Vite, :5173) and api (Nest, :3000) together
 pnpm web:dev
@@ -44,7 +45,7 @@ pnpm workspace with two independent apps in `apps/*`:
 - `apps/web`: React 19 frontend built with Vite, using React Router, Tailwind CSS 4 and the Prompt font. Routes are declared in `src/router.tsx`.
 - `apps/api`: NestJS 12 backend. `src/main.ts` boots `src/app.module.ts` and listens on `PORT` (default 3000).
 
-`web` calls the API with axios under `/api`, which the Vite proxy (dev and preview) forwards to `:3000`; there is no CORS on the API and no shared package. `api` has signup, login and current-user endpoints (below), with users stored in Postgres.
+`web` calls the API with axios under `/api`, which the Vite proxy (dev and preview) forwards to `:3000`; there is no CORS on the API and no shared package. `api` serves accounts and posts (below), stored in Postgres.
 
 Root scripts are aliases over `pnpm --filter`. `pnpm dev` runs the `dev` script of each app, which is why `api` has `dev` in addition to `start:dev`.
 
@@ -59,6 +60,9 @@ Unit tests sit beside the code as `*.spec.ts`; e2e tests are `test/*.e2e-spec.ts
 Endpoints, documented with Swagger at `/docs` (JSON at `/docs-json`):
 
 - `POST /users` signs up (`name`, `email`, `password`); `POST /auth/tokens` logs in and returns a JWT; `GET /users/me` returns the logged-in user.
+- Posts: `GET`/`POST /posts`, `GET /posts/:id`, `GET /posts/:id/thumbnail`, `PUT`/`DELETE /posts/:id/likes/me`, `GET`/`POST /posts/:id/comments` (one level of replies) and `GET /tags`. Reads are public (`@Authenticate({ optional: true })` where the answer depends on the user); writes need a token.
+- `GET /posts` takes `q`, `tag` (repeatable), `sort` (`recent` or `popular`), `page` and `limit`. `q` is Postgres full-text search on a generated `tsvector`, with the accent-insensitive `pt_unaccent` configuration.
+- `POST /posts` is `multipart/form-data` with an optional `thumbnail` (PNG, JPEG or WebP, up to 2 MiB), stored through `@nestjs/storage` on disk in `UPLOADS_DIR` (default `apps/api/uploads`). e2e tests replace the disk with an in-memory one.
 - Users live in Postgres, through Drizzle and `@nestjs/drizzle`: the schema is `src/db/schema.ts`, migrations are in `apps/api/drizzle/` and are not applied on boot. The refresh token that login returns is still in memory (`allowInMemoryStorage: true` in `AuthModule`, otherwise the package refuses to boot with `NODE_ENV=production`); there are no refresh or revoke endpoints yet.
 - `DATABASE_URL` goes in `apps/api/.env` (see `.env.example`). The compose file publishes Postgres on port 5434 and keeps its data in the `postgres_data` volume; `docker compose down -v` erases it. `pnpm db:up` passes `--env-file /dev/null` so that the root `.env` is not read by Compose.
 - Tests run against the `code_connect_test` database on the same server, created and migrated by `test/global-setup.ts`; they truncate its tables.
@@ -73,7 +77,11 @@ Tests run on Vitest (jsdom) with React Testing Library; setup is in `src/test/se
 
 The theme tokens (colors and font) are in the `@theme` block of `src/index.css`; there is no Tailwind config file. Static images live in `public/`.
 
-Authentication screens share `templates/AuthTemplate` (banner, title, subtitle, form, footer). Build new ones, such as sign-up at `/cadastro`, on it, reusing `FormField`, `CheckboxField`, `SocialLogin` and `AuthRedirect`. HTTP calls live in `src/api` and are made by pages, never by components. The access token is kept in `localStorage` ("Lembrar-me") or `sessionStorage`; it lasts 15 minutes and there is no refresh, so a 401 on `/` sends the user back to `/login`. Social login is still a stub.
+Feed (`/`), post (`/posts/:id`) and publish (`/publicar`) share `templates/AppTemplate` (side menu, bottom bar on small screens), mounted once by the `pages/AppLayout` route. The menu shows "Login" or "Sair" from `useIsLoggedIn`. Visitors can read; liking, commenting and publishing send them to `/login`.
+
+Authentication screens share `templates/AuthTemplate` (banner, title, subtitle, form, footer), reusing `FormField`, `CheckboxField`, `SocialLogin` and `AuthRedirect`.
+
+HTTP calls live in `src/api` and are made by pages, never by components. The access token is kept in `localStorage` ("Lembrar-me") or `sessionStorage`; it lasts 15 minutes and there is no refresh. A read refused with 401 is retried as a visitor; a write refused with 401 clears the token and goes to `/login`. Social login is still a stub.
 
 - **Atomic Design:** components live in `src/components/{atoms,molecules,organisms,templates}`, and pages in `src/pages`. A component may only compose components from lower levels (or its own level), never higher ones. Data fetching belongs in pages, not in atoms or molecules.
 - **Tailwind:** style with utility classes. Avoid per-component CSS files and inline `style`; shared tokens go in the Tailwind theme.
