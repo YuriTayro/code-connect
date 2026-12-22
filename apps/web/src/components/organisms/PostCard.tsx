@@ -55,7 +55,7 @@ export function PostCard({ post, size = 'card', onLike, onShare }: PostCardProps
             liked={post.likedByMe}
             onLike={onLike}
             onShare={onShare}
-            commentsHref={href}
+            commentsHref={`${href}#comentarios`}
           />
           <AuthorBadge author={post.author} />
         </div>
