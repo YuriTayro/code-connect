@@ -16,6 +16,9 @@ Use pnpm only, from the repository root.
 
 ```bash
 pnpm install
+pnpm db:up                            # Postgres (docker-compose.yml), needed by the api and its tests
+pnpm db:migrate                       # apply pending migrations
+pnpm --filter api db:generate         # new migration after editing src/db/schema.ts
 pnpm dev                              # web (Vite, :5173) and api (Nest, :3000) together
 pnpm web:dev
 pnpm api:dev
@@ -41,7 +44,7 @@ pnpm workspace with two independent apps in `apps/*`:
 - `apps/web`: React 19 frontend built with Vite, using React Router, Tailwind CSS 4 and the Prompt font. Routes are declared in `src/router.tsx`.
 - `apps/api`: NestJS 12 backend. `src/main.ts` boots `src/app.module.ts` and listens on `PORT` (default 3000).
 
-The two apps are not connected yet: there is no Vite proxy, no CORS on the API and no shared package. `api` has signup, login and current-user endpoints (below), stored in memory.
+The two apps are not connected yet: there is no Vite proxy, no CORS on the API and no shared package. `api` has signup, login and current-user endpoints (below), with users stored in Postgres.
 
 Root scripts are aliases over `pnpm --filter`. `pnpm dev` runs the `dev` script of each app, which is why `api` has `dev` in addition to `start:dev`.
 
@@ -56,7 +59,9 @@ Unit tests sit beside the code as `*.spec.ts`; e2e tests are `test/*.e2e-spec.ts
 Endpoints, documented with Swagger at `/docs` (JSON at `/docs-json`):
 
 - `POST /users` signs up (`name`, `email`, `password`); `POST /auth/tokens` logs in and returns a JWT; `GET /users/me` returns the logged-in user.
-- Users live in an in-memory array inside `UsersService` (no ORM or database), so they are lost on restart. The refresh token that login returns is in memory too (`allowInMemoryStorage: true` in `AuthModule`, otherwise the package refuses to boot with `NODE_ENV=production`); there are no refresh or revoke endpoints yet.
+- Users live in Postgres, through Drizzle and `@nestjs/drizzle`: the schema is `src/db/schema.ts`, migrations are in `apps/api/drizzle/` and are not applied on boot. The refresh token that login returns is still in memory (`allowInMemoryStorage: true` in `AuthModule`, otherwise the package refuses to boot with `NODE_ENV=production`); there are no refresh or revoke endpoints yet.
+- `DATABASE_URL` goes in `apps/api/.env` (see `.env.example`). The compose file publishes Postgres on port 5434 and keeps its data in the `postgres_data` volume; `docker compose down -v` erases it. `pnpm db:up` passes `--env-file /dev/null` so that the root `.env` is not read by Compose.
+- Tests run against the `code_connect_test` database on the same server, created and migrated by `test/global-setup.ts`; they truncate its tables.
 - Every HTTP error has the body `{ statusCode, message, error }`, enforced by `HttpErrorFilter` (the auth guard's 401 also carries `errorCode`).
 - Auth uses `@nestjs/authentication`: its guard is global, so every route requires a Bearer token unless marked `@Public()`. `JwtAuth` loads the user from the token's `sub`.
 - `JWT_SECRET` (32 bytes or more; `openssl rand -base64 32`) goes in `apps/api/.env`, as in `.env.example`; the API refuses to boot without it. The e2e config sets its own.

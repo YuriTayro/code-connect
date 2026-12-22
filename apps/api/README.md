@@ -29,6 +29,10 @@
 
 ```bash
 $ pnpm install
+
+# from the repository root: start Postgres and apply the migrations
+$ pnpm db:up
+$ pnpm db:migrate
 ```
 
 ## Compile and run the project
