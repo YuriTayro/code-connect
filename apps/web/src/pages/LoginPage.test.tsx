@@ -68,4 +68,10 @@ describe('LoginPage', () => {
       '/banner-login.webp',
     )
   })
+
+  it('has its own page title', () => {
+    renderWithRouter(<LoginPage />)
+
+    expect(document.title).toBe('Login | Code Connect')
+  })
 })

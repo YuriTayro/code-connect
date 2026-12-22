@@ -156,13 +156,18 @@ export function PublishForm({ onSubmit, onDiscard, error, pending = false }: Pub
             {error}
           </p>
         )}
-        <div className="flex flex-col gap-4 sm:flex-row">
-          <Button variant="outline" icon={<DeleteIcon />} onClick={onDiscard}>
-            Descartar
-          </Button>
-          <Button type="submit" icon={<PublishIcon />} disabled={pending}>
-            Publicar
-          </Button>
+        {/* Lado a lado enquanto os dois textos couberem; senão, um por linha. */}
+        <div className="flex flex-wrap gap-4">
+          <div className="flex-1">
+            <Button variant="outline" icon={<DeleteIcon />} onClick={onDiscard}>
+              Descartar
+            </Button>
+          </div>
+          <div className="flex-1">
+            <Button type="submit" icon={<PublishIcon />} disabled={pending}>
+              Publicar
+            </Button>
+          </div>
         </div>
       </div>
     </form>

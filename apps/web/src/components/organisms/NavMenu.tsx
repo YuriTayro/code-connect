@@ -32,7 +32,7 @@ export function NavMenu({ isLoggedIn, onLogout }: NavMenuProps) {
           aria-label="Principal"
           className="fixed inset-x-0 bottom-0 z-10 rounded-t-lg bg-surface px-4 py-3 shadow-2xl lg:static lg:bg-transparent lg:p-0 lg:shadow-none"
         >
-          <ul className="flex items-center justify-between lg:flex-col lg:gap-10">
+          <ul className="flex flex-wrap items-center justify-between lg:flex-col lg:flex-nowrap lg:gap-10">
             <li>
               <NavLink to="/" end className={({ isActive }) => `${link} ${isActive ? 'text-ink' : 'text-muted'}`}>
                 <FeedIcon />

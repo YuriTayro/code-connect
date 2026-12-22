@@ -12,16 +12,14 @@ describe('PostActions', () => {
       <PostActions likesCount={3} commentsCount={2} liked onLike={onLike} onShare={onShare} commentsHref="/posts/1" />,
     )
 
-    const like = screen.getByRole('button', { name: 'Curtir' })
+    const like = screen.getByRole('button', { name: 'Curtir 3' })
     expect(like).toHaveAttribute('aria-pressed', 'true')
-    expect(like).toHaveAccessibleDescription('3')
     await userEvent.click(like)
     await userEvent.click(screen.getByRole('button', { name: 'Compartilhar' }))
 
     expect(onLike).toHaveBeenCalledOnce()
     expect(onShare).toHaveBeenCalledOnce()
-    const comments = screen.getByRole('link', { name: 'Comentários' })
+    const comments = screen.getByRole('link', { name: 'Comentários 2' })
     expect(comments).toHaveAttribute('href', '/posts/1')
-    expect(comments).toHaveAccessibleDescription('2')
   })
 })

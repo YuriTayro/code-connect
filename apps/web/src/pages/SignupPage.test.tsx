@@ -91,4 +91,10 @@ describe('SignupPage', () => {
       '/banner-cadastro.webp',
     )
   })
+
+  it('has its own page title', () => {
+    renderWithRouter(<SignupPage />)
+
+    expect(document.title).toBe('Cadastro | Code Connect')
+  })
 })

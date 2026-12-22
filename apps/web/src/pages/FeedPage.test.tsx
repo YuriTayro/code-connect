@@ -45,7 +45,7 @@ const render = (entry = '/') =>
   )
 
 const address = () => screen.getByLabelText('endereço').textContent
-const like = () => screen.findByRole('button', { name: 'Curtir' })
+const like = () => screen.findByRole('button', { name: /^Curtir/ })
 
 describe('FeedPage', () => {
   beforeEach(() => {
@@ -180,7 +180,7 @@ describe('FeedPage', () => {
 
     expect(setLike).toHaveBeenCalledOnce()
     expect(setLike).toHaveBeenCalledWith('1', true)
-    expect(await like()).toHaveAccessibleDescription('4')
+    expect(await like()).toHaveAccessibleName('Curtir 4')
     await act(async () => pending.resolve())
   })
 
@@ -192,7 +192,7 @@ describe('FeedPage', () => {
     await userEvent.click(await like())
 
     expect(await screen.findByText('Não foi possível curtir. Tente novamente.')).toBeInTheDocument()
-    expect(await like()).toHaveAccessibleDescription('3')
+    expect(await like()).toHaveAccessibleName('Curtir 3')
     expect(await like()).toHaveAttribute('aria-pressed', 'false')
   })
 

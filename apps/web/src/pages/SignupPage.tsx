@@ -50,27 +50,30 @@ export function SignupPage() {
   }
 
   return (
-    <AuthTemplate
-      bannerSrc="/banner-cadastro.webp"
-      bannerSize={{ width: 407, height: 683 }}
-      bannerSources={bannerSources}
-      bannerAlt="Pessoa usando um notebook, com o logo Code Connect"
-      title="Cadastro"
-      subtitle="Olá! Preencha seus dados."
-      footer={
-        <>
-          <SocialLogin providers={socialProviders} onSelect={handleSocialLogin} />
-          <AuthRedirect
-            layout="inline"
-            prompt="Já tem conta?"
-            linkLabel="Faça seu login!"
-            to="/login"
-            icon={<LoginIcon />}
-          />
-        </>
-      }
-    >
-      <SignupForm onSubmit={handleSignup} error={error} pending={pending} />
-    </AuthTemplate>
+    <>
+      <title>Cadastro | Code Connect</title>
+      <AuthTemplate
+        bannerSrc="/banner-cadastro.webp"
+        bannerSize={{ width: 407, height: 683 }}
+        bannerSources={bannerSources}
+        bannerAlt="Pessoa usando um notebook, com o logo Code Connect"
+        title="Cadastro"
+        subtitle="Olá! Preencha seus dados."
+        footer={
+          <>
+            <SocialLogin providers={socialProviders} onSelect={handleSocialLogin} />
+            <AuthRedirect
+              layout="inline"
+              prompt="Já tem conta?"
+              linkLabel="Faça seu login!"
+              to="/login"
+              icon={<LoginIcon />}
+            />
+          </>
+        }
+      >
+        <SignupForm onSubmit={handleSignup} error={error} pending={pending} />
+      </AuthTemplate>
+    </>
   )
 }

@@ -27,7 +27,7 @@ const pageOf = (data: Comment[], page = 1, totalPages = 1): Paginated<Comment> =
   meta: { page, limit: 10, total: data.length, totalPages },
 })
 const render = () => renderRoute('/posts/:id', <PostPage />, '/posts/1')
-const count = () => screen.getByRole('link', { name: 'Comentários' })
+const count = () => screen.getByRole('link', { name: /^Comentários/ })
 
 describe('PostPage', () => {
   beforeEach(() => {
@@ -75,7 +75,7 @@ describe('PostPage', () => {
 
     expect(addComment).toHaveBeenCalledWith('1', 'novo', undefined)
     expect(await screen.findByText('novo')).toBeInTheDocument()
-    expect(count()).toHaveAccessibleDescription('2')
+    expect(count()).toHaveAccessibleName('Comentários 2')
   })
 
   it('puts a reply under its comment', async () => {
@@ -88,7 +88,7 @@ describe('PostPage', () => {
 
     expect(addComment).toHaveBeenCalledWith('1', 'novo', '10')
     expect(await screen.findByText('novo')).toBeInTheDocument()
-    expect(count()).toHaveAccessibleDescription('2')
+    expect(count()).toHaveAccessibleName('Comentários 2')
   })
 
   it('ends an expired session when commenting', async () => {

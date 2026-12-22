@@ -7,7 +7,7 @@ type TabsProps<Value extends string> = {
 
 export function Tabs<Value extends string>({ label, options, value, onChange }: TabsProps<Value>) {
   return (
-    <div role="group" aria-label={label} className="flex justify-center gap-6">
+    <div role="group" aria-label={label} className="flex flex-wrap justify-center gap-6">
       {options.map((option) => (
         <button
           key={option.value}

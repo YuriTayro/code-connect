@@ -48,7 +48,7 @@ export function PostCard({ post, size = 'card', onLike, onShare }: PostCardProps
             ))}
           </ul>
         )}
-        <div className="mt-auto flex items-end justify-between gap-4">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-4">
           <PostActions
             likesCount={post.likesCount}
             commentsCount={post.commentsCount}

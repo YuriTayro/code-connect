@@ -4,7 +4,7 @@ export function AuthorBadge({ author }: { author: { name: string; handle: string
   return (
     <span className="flex min-w-0 items-center gap-2">
       <Avatar name={author.name} />
-      <span className="truncate text-base font-semibold text-muted">@{author.handle}</span>
+      <span className="min-w-0 wrap-anywhere text-base font-semibold text-muted">@{author.handle}</span>
     </span>
   )
 }
