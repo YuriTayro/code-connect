@@ -44,7 +44,7 @@ pnpm workspace with two independent apps in `apps/*`:
 - `apps/web`: React 19 frontend built with Vite, using React Router, Tailwind CSS 4 and the Prompt font. Routes are declared in `src/router.tsx`.
 - `apps/api`: NestJS 12 backend. `src/main.ts` boots `src/app.module.ts` and listens on `PORT` (default 3000).
 
-The two apps are not connected yet: there is no Vite proxy, no CORS on the API and no shared package. `api` has signup, login and current-user endpoints (below), with users stored in Postgres.
+`web` calls the API with axios under `/api`, which the Vite proxy (dev and preview) forwards to `:3000`; there is no CORS on the API and no shared package. `api` has signup, login and current-user endpoints (below), with users stored in Postgres.
 
 Root scripts are aliases over `pnpm --filter`. `pnpm dev` runs the `dev` script of each app, which is why `api` has `dev` in addition to `start:dev`.
 
@@ -73,7 +73,7 @@ Tests run on Vitest (jsdom) with React Testing Library; setup is in `src/test/se
 
 The theme tokens (colors and font) are in the `@theme` block of `src/index.css`; there is no Tailwind config file. Static images live in `public/`.
 
-Authentication screens share `templates/AuthTemplate` (banner, title, subtitle, form, footer). Build new ones, such as sign-up at `/cadastro`, on it, reusing `FormField`, `CheckboxField`, `SocialLogin` and `AuthRedirect`. The API has no authentication yet, so `LoginPage` only logs the submission.
+Authentication screens share `templates/AuthTemplate` (banner, title, subtitle, form, footer). Build new ones, such as sign-up at `/cadastro`, on it, reusing `FormField`, `CheckboxField`, `SocialLogin` and `AuthRedirect`. HTTP calls live in `src/api` and are made by pages, never by components. The access token is kept in `localStorage` ("Lembrar-me") or `sessionStorage`; it lasts 15 minutes and there is no refresh, so a 401 on `/` sends the user back to `/login`. Social login is still a stub.
 
 - **Atomic Design:** components live in `src/components/{atoms,molecules,organisms,templates}`, and pages in `src/pages`. A component may only compose components from lower levels (or its own level), never higher ones. Data fetching belongs in pages, not in atoms or molecules.
 - **Tailwind:** style with utility classes. Avoid per-component CSS files and inline `style`; shared tokens go in the Tailwind theme.
