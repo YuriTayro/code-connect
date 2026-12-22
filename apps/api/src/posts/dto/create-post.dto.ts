@@ -11,6 +11,10 @@ import {
 } from 'class-validator';
 import { Trim } from '../../common/trim.js';
 
+/** Forms send CRLF line breaks, which would count twice against the limit. */
+const toLineFeeds = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.replace(/\r\n/g, '\n') : value;
+
 export class CreatePostDto {
   @ApiProperty({ maxLength: 120 })
   @Trim()
@@ -21,6 +25,7 @@ export class CreatePostDto {
   title: string;
 
   @ApiProperty({ maxLength: 2000 })
+  @Transform(toLineFeeds)
   @Trim()
   @IsString()
   @IsNotEmpty()
@@ -30,10 +35,8 @@ export class CreatePostDto {
 
   @ApiPropertyOptional({ maxLength: 20000 })
   @IsOptional()
-  // Forms send CRLF line breaks. Indentation is kept: no trimming.
-  @Transform(({ value }) =>
-    typeof value === 'string' ? value.replace(/\r\n/g, '\n') : value,
-  )
+  // Indentation is kept: no trimming.
+  @Transform(toLineFeeds)
   @IsString()
   @MaxLength(20_000)
   @NotContains('\0')

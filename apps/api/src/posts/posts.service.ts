@@ -36,7 +36,7 @@ export class PostsService {
     const limit = query.limit ?? 6;
     const where = and(
       q
-        ? sql`${posts.searchVector} @@ websearch_to_tsquery('pt_unaccent', ${q})`
+        ? sql`${posts.searchVector} @@ websearch_to_tsquery('pt_unaccent', search_normalize(${q}))`
         : undefined,
       tag?.length ? arrayContains(posts.tags, tag) : undefined,
     );

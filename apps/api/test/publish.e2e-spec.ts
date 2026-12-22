@@ -71,6 +71,16 @@ describe('Publishing posts (e2e)', () => {
     await server().get(`/posts/${res.body.id}/thumbnail`).expect(404);
   });
 
+  it('counts and stores a line break of a form as one character', async () => {
+    const line = `${'x'.repeat(9)}\r\n`;
+    const res = await publish({
+      description: `${line.repeat(199)}${'y'.repeat(10)}`,
+    }).expect(201);
+
+    expect(res.body.description).not.toContain('\r');
+    expect(res.body.description).toHaveLength(2000);
+  });
+
   it('publishes with an image and serves it to anyone', async () => {
     const res = await png(publish({ tags: ['a', 'b'] })).expect(201);
 

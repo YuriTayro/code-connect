@@ -39,11 +39,11 @@ export const posts = pgTable(
     tags: text().array().notNull().default([]),
     thumbnailKey: text('thumbnail_key'),
     createdAt: createdAt(),
-    // `pt_unaccent` and `immutable_tags_text` come from the custom migration.
+    // `pt_unaccent` and the functions come from the custom migrations.
     searchVector: tsvector('search_vector').generatedAlwaysAs(
-      (): SQL => sql`setweight(to_tsvector('pt_unaccent'::regconfig, title), 'A') ||
-        setweight(to_tsvector('pt_unaccent'::regconfig, immutable_tags_text(tags)), 'B') ||
-        setweight(to_tsvector('pt_unaccent'::regconfig, description), 'C')`,
+      (): SQL => sql`setweight(to_tsvector('pt_unaccent'::regconfig, search_document(title)), 'A') ||
+        setweight(to_tsvector('pt_unaccent'::regconfig, search_document(immutable_tags_text(tags))), 'B') ||
+        setweight(to_tsvector('pt_unaccent'::regconfig, search_document(description)), 'C')`,
     ),
   },
   (table) => [

@@ -85,6 +85,27 @@ describe('Reading posts (e2e)', () => {
     expect(await titles('/posts?q=inexistente')).toEqual([]);
   });
 
+  it.each([
+    'aplicação',
+    'aplicações',
+    'aplicacoes',
+    'botão',
+    'botões',
+    'node',
+    'node.js',
+    'react',
+    'vue',
+  ])('finds the post by q=%s', async (q) => {
+    await insertPost(db, ana.id, {
+      title: 'Botões de aplicação em Node.js',
+      tags: ['React/Vue'],
+    });
+
+    expect(await titles(`/posts?q=${encodeURIComponent(q)}`)).toContain(
+      'Botões de aplicação em Node.js',
+    );
+  });
+
   it.each(['"', 'c++', 'de a o', 'x'.repeat(200)])('survives q=%s', async (q) => {
     await get(`/posts?q=${encodeURIComponent(q)}`).expect(200);
   });
