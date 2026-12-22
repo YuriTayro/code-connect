@@ -17,6 +17,7 @@
     "web:test": "pnpm --filter web test",
     "web:test:a11y": "pnpm --filter web test:a11y",
     "db:up": "docker compose --env-file /dev/null up -d --wait",
-    "db:migrate": "pnpm --filter api db:migrate"
+    "db:migrate": "pnpm --filter api db:migrate",
+    "db:seed": "pnpm --filter api db:seed"
   }
 }
