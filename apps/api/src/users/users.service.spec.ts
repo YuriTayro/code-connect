@@ -1,4 +1,6 @@
+import { inspect } from 'node:util';
 import { ConflictException } from '@nestjs/common';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import { createTestDatabase, truncateUsers } from '../../test/database.js';
 import { UsersService } from './users.service.js';
 
@@ -71,6 +73,28 @@ describe('UsersService', () => {
       new UsersService(otherDb).findById(created.id),
     ).resolves.toEqual(created);
     await otherDb.$client.end();
+  });
+
+  it('keeps query values out of the error when the database fails', async () => {
+    // Nothing listens on port 1: every query fails.
+    const down = drizzle('postgres://x:x@127.0.0.1:1/x');
+    const broken = new UsersService(down);
+    const attempts = [
+      broken.create({
+        name: 'Ana',
+        email: 'ana@x.com',
+        passwordHash: 'secret-hash',
+      }),
+      broken.findByEmail('ana@x.com'),
+    ];
+
+    for (const result of await Promise.allSettled(attempts)) {
+      expect(result.status).toBe('rejected');
+      const printed = inspect((result as PromiseRejectedResult).reason);
+      expect(printed).toContain('ECONNREFUSED');
+      expect(printed).not.toMatch(/secret-hash|ana@x\.com/);
+    }
+    await down.$client.end();
   });
 
   it('rejects concurrent signups with the same email', async () => {

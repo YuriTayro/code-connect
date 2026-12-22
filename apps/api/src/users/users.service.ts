@@ -1,7 +1,7 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { isUUID } from 'class-validator';
-import { eq } from 'drizzle-orm';
+import { DrizzleQueryError, eq } from 'drizzle-orm';
 import type { Database } from '../db/database.js';
 import { users } from '../db/schema.js';
 import type { User } from './user.js';
@@ -12,10 +12,12 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-function isUniqueViolation(error: unknown): boolean {
-  // Drizzle wraps the driver error, which carries the Postgres code.
-  const cause = (error as { cause?: { code?: string } }).cause;
-  return cause?.code === UNIQUE_VIOLATION;
+/**
+ * Drizzle's error message lists the query values (emails, password hashes),
+ * which would end up in the logs. Only the driver error underneath is kept.
+ */
+function driverError(error: unknown): never {
+  throw error instanceof DrizzleQueryError ? error.cause : error;
 }
 
 @Injectable()
@@ -31,11 +33,12 @@ export class UsersService {
       const [user] = await this.db
         .insert(users)
         .values({ ...input, email: normalizeEmail(input.email) })
-        .returning();
+        .returning()
+        .catch(driverError);
       return user;
     } catch (error) {
       // The constraint, not a prior lookup, so concurrent signups can't both win.
-      if (isUniqueViolation(error)) {
+      if ((error as { code?: string }).code === UNIQUE_VIOLATION) {
         throw new ConflictException('Email already registered');
       }
       throw error;
@@ -46,7 +49,8 @@ export class UsersService {
     const [user] = await this.db
       .select()
       .from(users)
-      .where(eq(users.email, normalizeEmail(email)));
+      .where(eq(users.email, normalizeEmail(email)))
+      .catch(driverError);
     return user;
   }
 
@@ -55,7 +59,11 @@ export class UsersService {
     if (!isUUID(id)) {
       return undefined;
     }
-    const [user] = await this.db.select().from(users).where(eq(users.id, id));
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(eq(users.id, id))
+      .catch(driverError);
     return user;
   }
 }
