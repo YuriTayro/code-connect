@@ -16,7 +16,7 @@ export function configureApp(app: INestApplication): void {
 
   const config = new DocumentBuilder()
     .setTitle('Code Connect API')
-    .setDescription('Signup, login and current user.')
+    .setDescription('Accounts, posts, comments, likes and tags.')
     .setVersion('1.0')
     .addBearerAuth()
     .build();

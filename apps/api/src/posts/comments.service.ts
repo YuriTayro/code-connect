@@ -49,9 +49,13 @@ export class CommentsService {
     const replies = rows.length
       ? await this.select()
           .where(
-            inArray(
-              comments.parentId,
-              rows.map((row) => row.id),
+            // The post filter lets the query use `comments_post_id_idx`.
+            and(
+              eq(comments.postId, postId),
+              inArray(
+                comments.parentId,
+                rows.map((row) => row.id),
+              ),
             ),
           )
           .orderBy(asc(comments.createdAt), asc(comments.id))

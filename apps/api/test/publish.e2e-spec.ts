@@ -2,6 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { InMemoryDisk, STORAGE_MODULE_OPTIONS } from '@nestjs/storage';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
+import { PostsService } from '../src/posts/posts.service.js';
 import { createTestDatabase, truncateUsers } from './database.js';
 import { createApp, createUser, insertPost } from './fixtures.js';
 
@@ -120,6 +121,18 @@ describe('Publishing posts (e2e)', () => {
 
     expect(disk.keys()).toEqual([]);
     expect(await total()).toBe(0);
+  });
+
+  it('keeps the image of a post that was saved, even if the response fails', async () => {
+    const read = vi
+      .spyOn(app.get(PostsService), 'findOne')
+      .mockRejectedValueOnce(new Error('connection lost'));
+
+    await png(publish()).expect(500);
+    read.mockRestore();
+
+    const { data } = (await server().get('/posts').expect(200)).body;
+    await server().get(data[0].thumbnailUrl).expect(200);
   });
 
   it('answers 404 when the stored image is gone', async () => {

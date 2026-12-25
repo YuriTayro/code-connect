@@ -21,8 +21,10 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiPayloadTooLargeResponse,
   ApiTags,
   ApiUnauthorizedResponse,
+  ApiUnsupportedMediaTypeResponse,
 } from '@nestjs/swagger';
 import {
   InjectDisk,
@@ -76,6 +78,14 @@ export class PostsController {
   @ApiCreatedResponse({ type: PostDetailDto })
   @ApiBadRequestResponse({ type: ErrorResponseDto })
   @ApiUnauthorizedResponse({ type: ErrorResponseDto })
+  @ApiPayloadTooLargeResponse({
+    type: ErrorResponseDto,
+    description: 'Image over 2 MiB',
+  })
+  @ApiUnsupportedMediaTypeResponse({
+    type: ErrorResponseDto,
+    description: 'Not a PNG, JPEG or WebP image',
+  })
   async create(
     @Body() dto: CreatePostDto,
     @UploadedFile() file: StoredUpload | undefined,
@@ -83,6 +93,7 @@ export class PostsController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const id = await this.posts.create(user.id, dto, file?.key);
+    res.locals.uploadSaved = true;
     res.location(`/posts/${id}`);
     return this.posts.findOne(id, user.id);
   }

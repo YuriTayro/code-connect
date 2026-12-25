@@ -52,6 +52,13 @@ describe('OpenAPI docs (e2e)', () => {
     expect(doc.paths['/tags'].get).toBeDefined();
   });
 
+  it('documents the upload errors and describes the whole API', () => {
+    expect(Object.keys(doc.paths['/posts'].post.responses)).toEqual(
+      expect.arrayContaining(['201', '400', '401', '413', '415']),
+    );
+    expect(doc.info.description).toMatch(/posts/i);
+  });
+
   it('documents the request bodies', () => {
     const schemas = doc.components.schemas;
 
