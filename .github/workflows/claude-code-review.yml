@@ -1,45 +1,61 @@
+# Revisão automática de Pull Requests com o Claude.
+# Para pedir algo por comentário (@claude), o workflow é o claude.yml.
 name: Claude Code Review
 
+# Quando roda: PR para a main aberto, atualizado, reaberto ou saindo de rascunho.
 on:
   pull_request:
+    branches: [main]
     types: [opened, synchronize, ready_for_review, reopened]
-    # Optional: Only run on specific file changes
-    # paths:
-    #   - "src/**/*.ts"
-    #   - "src/**/*.tsx"
-    #   - "src/**/*.js"
-    #   - "src/**/*.jsx"
+
+# Um push novo cancela a revisão anterior do mesmo PR, para não gastar cota à toa.
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   claude-review:
-    # Optional: Filter by PR author
-    # if: |
-    #   github.event.pull_request.user.login == 'external-contributor' ||
-    #   github.event.pull_request.user.login == 'new-developer' ||
-    #   github.event.pull_request.author_association == 'FIRST_TIME_CONTRIBUTOR'
-
+    # Pula rascunhos e PRs de forks (forks não recebem o secret).
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
-      contents: read
-      pull-requests: read
-      issues: read
-      id-token: write
+      contents: read # ler o código, sem alterar
+      pull-requests: write # comentar no PR
+      id-token: write # autenticar a action
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
-      - name: Run Claude Code Review
-        id: claude-review
+      - name: Claude Code Review
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
-          plugins: 'code-review@claude-code-plugins'
-          prompt: '/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}'
-          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
-          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
-          # or https://code.claude.com/docs/en/cli-reference for available options
+          # Mostra um comentário com o andamento da revisão.
+          track_progress: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR: ${{ github.event.pull_request.number }}
 
+            Faça uma revisão deste Pull Request e responda em português.
+            Siga as convenções do CLAUDE.md e do apps/api/AGENTS.md.
+
+            Analise:
+            - Possíveis bugs ou problemas de lógica
+            - Segurança (OWASP Top 10, injeções, XSS, autorização, uploads)
+            - Aderência às convenções (Atomic Design, REST, Conventional Commits)
+            - Cobertura de testes (todo componente deve ter teste ao lado dele)
+            - Performance e boas práticas de React e NestJS
+            - Qualidade e clareza do código
+
+            Comente nas linhas apenas problemas concretos, com uma sugestão de
+            correção. No final, deixe um resumo separando o que impede o merge
+            do que é opcional. Se não houver problemas, diga isso.
+            Você não executa lint, build nem testes: não afirme que passaram.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
