@@ -7,7 +7,7 @@ type CheckboxFieldProps = Omit<ComponentProps<'input'>, 'type'> & {
 
 export function CheckboxField({ label, ...checkboxProps }: CheckboxFieldProps) {
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-[15px] text-muted">
+    <label className="flex cursor-pointer items-center gap-2 text-base text-muted">
       <Checkbox {...checkboxProps} />
       {label}
     </label>

@@ -12,4 +12,14 @@ describe('Button', () => {
 
     expect(onClick).toHaveBeenCalledOnce()
   })
+
+  it('has an outline variant with an icon', () => {
+    render(
+      <Button variant="outline" icon={<span data-testid="icon" />}>
+        Descartar
+      </Button>,
+    )
+
+    expect(screen.getByRole('button', { name: 'Descartar' })).toContainElement(screen.getByTestId('icon'))
+  })
 })

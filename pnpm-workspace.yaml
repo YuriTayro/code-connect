@@ -2,3 +2,8 @@ packages:
   - "apps/*"
 minimumReleaseAgeExclude:
   - vite@8.4.3
+# Install-time analytics from swagger-ui-dist: not needed.
+allowBuilds:
+  '@scarf/scarf': false
+  # Ships its binary as an optional dependency, so no install script is needed.
+  esbuild: false

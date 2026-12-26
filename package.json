@@ -14,6 +14,10 @@
     "api:start": "pnpm --filter api start:prod",
     "api:build": "pnpm --filter api build",
     "api:test": "pnpm --filter api test",
-    "web:test": "pnpm --filter web test"
+    "web:test": "pnpm --filter web test",
+    "web:test:a11y": "pnpm --filter web test:a11y",
+    "db:up": "docker compose --env-file /dev/null up -d --wait",
+    "db:migrate": "pnpm --filter api db:migrate",
+    "db:seed": "pnpm --filter api db:seed"
   }
 }

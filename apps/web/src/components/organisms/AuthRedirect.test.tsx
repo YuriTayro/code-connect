@@ -12,4 +12,13 @@ describe('AuthRedirect', () => {
     expect(screen.getByText('Já tem conta?')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Faça seu login!' })).toHaveAttribute('href', '/login')
   })
+
+  it('keeps the prompt and the link in the inline layout', () => {
+    renderWithRouter(
+      <AuthRedirect layout="inline" prompt="Já tem conta?" linkLabel="Faça seu login!" to="/login" />,
+    )
+
+    expect(screen.getByText('Já tem conta?')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Faça seu login!' })).toHaveAttribute('href', '/login')
+  })
 })

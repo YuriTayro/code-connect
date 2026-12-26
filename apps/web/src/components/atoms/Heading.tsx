@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 
 const styles = {
-  1: 'text-[31px] font-semibold',
-  2: 'text-[22px]',
+  1: 'text-2xl font-semibold lg:text-3xl',
+  2: 'text-xl',
 }
 
 type HeadingProps = {

@@ -5,6 +5,8 @@ export type SocialProvider = {
   id: string
   name: string
   iconSrc: string
+  iconWidth: number
+  iconHeight: number
 }
 
 type SocialLoginProps = {
@@ -14,12 +16,12 @@ type SocialLoginProps = {
 
 export function SocialLogin({ providers, onSelect }: SocialLoginProps) {
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex flex-col items-center gap-2">
       <Divider>ou entre com outras contas</Divider>
-      <ul className="flex gap-4">
-        {providers.map(({ id, name, iconSrc }) => (
+      <ul className="flex gap-6">
+        {providers.map(({ id, ...provider }) => (
           <li key={id}>
-            <SocialButton name={name} iconSrc={iconSrc} onClick={() => onSelect(id)} />
+            <SocialButton {...provider} onClick={() => onSelect(id)} />
           </li>
         ))}
       </ul>

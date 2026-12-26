@@ -4,28 +4,31 @@ import { ArrowRightIcon } from '../atoms/icons/ArrowRightIcon'
 import { TextLink } from '../atoms/TextLink'
 import { CheckboxField } from '../molecules/CheckboxField'
 import { FormField } from '../molecules/FormField'
+import { emailPattern } from './emailPattern'
 
 export type LoginCredentials = {
-  identifier: string
+  email: string
   password: string
   remember: boolean
 }
 
-type Errors = Partial<Record<'identifier' | 'password', string>>
+type Errors = Partial<Record<'email' | 'password', string>>
 
 type LoginFormProps = {
   onSubmit: (credentials: LoginCredentials) => void
+  error?: string
+  pending?: boolean
 }
 
-export function LoginForm({ onSubmit }: LoginFormProps) {
+export function LoginForm({ onSubmit, error, pending }: LoginFormProps) {
   const [values, setValues] = useState<LoginCredentials>({
-    identifier: '',
+    email: '',
     password: '',
     remember: false,
   })
   const [errors, setErrors] = useState<Errors>({})
 
-  function setField(field: 'identifier' | 'password', value: string) {
+  function setField(field: 'email' | 'password', value: string) {
     setValues((current) => ({ ...current, [field]: value }))
     setErrors((current) => ({ ...current, [field]: undefined }))
   }
@@ -33,8 +36,10 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
 
+    const data = { ...values, email: values.email.trim() }
     const nextErrors: Errors = {}
-    if (!values.identifier.trim()) nextErrors.identifier = 'Informe seu email ou usuário.'
+    if (!data.email) nextErrors.email = 'Informe seu email.'
+    else if (!emailPattern.test(data.email)) nextErrors.email = 'Informe um email válido.'
     if (!values.password) nextErrors.password = 'Informe sua senha.'
     setErrors(nextErrors)
 
@@ -44,20 +49,21 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
       return
     }
 
-    onSubmit(values)
+    onSubmit(data)
   }
 
   return (
     <form noValidate onSubmit={handleSubmit} className="flex flex-col">
       <div className="flex flex-col gap-4">
         <FormField
-          label="Email ou usuário"
-          name="identifier"
+          label="Email"
+          name="email"
+          type="email"
           autoComplete="username"
-          placeholder="usuario123"
-          value={values.identifier}
-          error={errors.identifier}
-          onChange={(event) => setField('identifier', event.target.value)}
+          placeholder="Digite seu email"
+          value={values.email}
+          error={errors.email}
+          onChange={(event) => setField('email', event.target.value)}
         />
         <FormField
           label="Senha"
@@ -71,7 +77,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
         />
       </div>
 
-      <div className="mt-2 flex items-center justify-between gap-2">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <CheckboxField
           label="Lembrar-me"
           name="remember"
@@ -84,8 +90,14 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
         <TextLink to="/recuperar-senha">Esqueci a senha</TextLink>
       </div>
 
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-danger">
+          {error}
+        </p>
+      )}
+
       <div className="mt-8">
-        <Button type="submit" icon={<ArrowRightIcon />}>
+        <Button type="submit" disabled={pending} icon={<ArrowRightIcon />}>
           Login
         </Button>
       </div>

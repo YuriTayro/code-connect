@@ -13,6 +13,14 @@ describe('FormField', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
+  it('can be a multiline field', () => {
+    render(<FormField label="Descrição" multiline error="Informe a descrição" />)
+
+    const field = screen.getByLabelText('Descrição')
+    expect(field.tagName).toBe('TEXTAREA')
+    expect(field).toBeInvalid()
+  })
+
   it('announces its error and ties it to the input', () => {
     render(<FormField label="Email" error="Informe o email" />)
 

@@ -1,7 +1,7 @@
 import { Link, type LinkProps } from 'react-router'
 
 const variants = {
-  muted: 'text-[15px] underline hover:text-primary',
+  muted: 'text-base underline hover:text-primary',
   primary: 'text-lg text-primary hover:underline',
 }
 
