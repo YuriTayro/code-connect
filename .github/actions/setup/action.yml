@@ -1,0 +1,15 @@
+# Passos repetidos por vários jobs: instala pnpm, Node e as dependências.
+name: Setup
+description: Instala pnpm, Node e as dependências do projeto
+
+runs:
+  using: composite
+  steps:
+    # A versão do pnpm vem do campo packageManager do package.json.
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 26
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash
