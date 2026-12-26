@@ -107,6 +107,16 @@ Follow REST principles on every endpoint:
 - Responses declare cacheability (`Cache-Control`, `ETag`) where it applies.
 - Hypermedia (HATEOAS): responses include links to related resources and available actions.
 
+## CI
+
+GitHub Actions, in `.github/workflows`:
+
+- `pipeline.yml`: on pull requests to `main`, runs lint and build, then all tests, then Claude writes missing tests (when the PR is opened, not on every push) and reviews. Only new test files that pass are kept; they are committed to the PR branch, so pull before pushing again. On pushes to `main` it runs build and tests only.
+- `release.yml`: after a green pipeline on `main`, publishes a GitHub Release with a generated changelog if there is a `feat`, `fix`, `perf` or breaking commit since the last tag. There is no hosting yet, so nothing is deployed.
+- `claude.yml`: answers `@claude` mentions.
+
+Claude runs with the `CLAUDE_CODE_OAUTH_TOKEN` secret. A new test command must also be added to the `test` job.
+
 ## Git
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) in both apps: `type(scope): description`, with scope `web` or `api` (omit it for repository-wide changes). Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Mark breaking changes with `!` or a `BREAKING CHANGE:` footer. Do not mix unrelated `web` and `api` changes in one commit.

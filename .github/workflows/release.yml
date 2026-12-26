@@ -1,0 +1,87 @@
+# DEPLOY + IA: depois do merge, publica uma versão com changelog escrito pela IA.
+# O projeto ainda não tem hospedagem. Quando tiver, o deploy entra como um job aqui.
+name: Release
+
+# Espera a Pipeline terminar na main: só vira versão o que passou nos testes.
+on:
+  workflow_run:
+    workflows: [Pipeline]
+    types: [completed]
+    branches: [main]
+
+# Uma versão por vez, na ordem.
+concurrency:
+  group: release
+
+permissions:
+  contents: read
+
+jobs:
+  changelog:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      release: ${{ steps.commits.outputs.release }}
+      result: ${{ steps.claude.outputs.structured_output }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      # Os Conventional Commits dizem se há algo para quem usa: sem feat, fix ou
+      # perf desde a última versão, não há o que publicar.
+      - name: Junta os commits desde a última versão
+        id: commits
+        run: |
+          last=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          git log --no-merges --format='- %s' ${last:+"$last"..}HEAD > commits.txt
+          if grep -qE '^- (feat|fix|perf)(\([^)]*\))?!?:|^- [a-z]+(\([^)]*\))?!:' commits.txt; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Escreve o changelog
+        id: claude
+        if: steps.commits.outputs.release == 'true'
+        # Se a IA falhar, a versão sai com as notas automáticas do GitHub.
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Leia commits.txt, na raiz do repositório: são os commits desta versão.
+            Escreva o changelog em português, em Markdown, para quem usa o Code Connect.
+
+            - Use só as seções que tiverem conteúdo: "Novidades", "Correções" e
+              "Para quem desenvolve" (migrações, variáveis de ambiente, ferramentas).
+            - Junte commits sobre o mesmo assunto em um item e descreva o efeito,
+              não o código.
+            - Não invente nada que não esteja nos commits.
+          claude_args: |
+            --allowedTools "Read"
+            --json-schema '{"type":"object","properties":{"notes":{"type":"string","description":"Changelog em Markdown"}},"required":["notes"]}'
+
+  publish:
+    needs: changelog
+    if: needs.changelog.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # criar a tag e a Release
+    steps:
+      - name: Publica a Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RESULT: ${{ needs.changelog.outputs.result }}
+        run: |
+          tag="v$(date -u +%Y.%m.%d)-$GITHUB_RUN_NUMBER"
+          notes=$(jq -r '.notes // empty' <<< "$RESULT" || true)
+          if [ -n "$notes" ]; then
+            gh release create "$tag" --target "$SHA" --title "$tag" --notes "$notes"
+          else
+            gh release create "$tag" --target "$SHA" --title "$tag" --generate-notes
+          fi
